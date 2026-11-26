@@ -45,7 +45,7 @@ Task calendars are assembled with working times based on historical environmenta
 | `WeatherImpactReportGenerator.cs` | PDF document creation and formatting using PDFSharp; handles report layout and styling |
 | `ImpactReportCompiler.cs` | Core analysis engine; iterates through sample start dates, calculates delays and manages the compilation workflow |
 | `DelayRecords.cs` | Task delay tracking and recording; maintains extended task and gate task statistics |
-| `Stats.cs` | Statistical calculations |
+| `TimeStats.cs` | Statistical calculations |
 | `AnalysisRangeForm.cs` | Form for selecting the analysis date range (point, window or monthly) and optionally task range |
 | `DownloadForm.cs` | Project data input form (calendar set name, coordinates, calendar expressions) |
 | `ChartChooserForm.cs` | Date range selector for visualizing wave and wind data |
