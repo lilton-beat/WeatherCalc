@@ -23,11 +23,6 @@ namespace WeatherCalc
 {
     internal class ImpactReportCompiler
     {
-        //private string startTaskName;
-        //private string endTaskName;
-        //private DateTime startTaskStart;
-        //private DateTime endTaskEnd;
-
         private string startRangeTaskName;
         private string endRangeTaskName;
         private DateTime startRangeTaskStart;
@@ -260,10 +255,6 @@ namespace WeatherCalc
                     Northing = ref_Northing,
                     Easting = ref_Easting,
                     ProjectStartDate = originalStart,
-                    //StartTaskName = startTaskName,
-                    //EndTaskName = endTaskName,
-                    //StartTaskStart = startTaskStart,
-                    //EndTaskEnd = endTaskEnd,
                     DurationHours = (int)Math.Round(newCleanDuration, MidpointRounding.AwayFromZero),
                     DurationDays = (int)Math.Round(newCleanDuration / 24.0, MidpointRounding.AwayFromZero),
                     Calendars = calendarList,
@@ -283,8 +274,6 @@ namespace WeatherCalc
                     E90 = new DelayStat(statsEx.E90),
                     E100 = new DelayStat(statsEx.E100)
                 };
-
-                // (MReportData initialisation unchanged)
 
                 string reportName = projectName + "_ImpactReport.pdf";
                 string McombinedPdfFilePath = Path.Combine(@"C:\WeatherFiles\WeatherNavigator\Output Reports", reportName);
@@ -401,12 +390,6 @@ namespace WeatherCalc
                 // Handle exceptions appropriately (logging, user feedback, etc.)
                 System.Diagnostics.Debug.WriteLine($"Error: {ex}");
                 System.Windows.Forms.MessageBox.Show($"An error occurred: {ex.Message}");
-            }
-            finally
-            {
-                // Release COM objects to avoid memory leaks
-                if (currentProject != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(currentProject);
-                if (projectApp != null) System.Runtime.InteropServices.Marshal.ReleaseComObject(projectApp);
             }
         }
 

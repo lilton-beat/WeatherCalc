@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-using Microsoft.Office.Interop.MSProject;
 using Microsoft.Office.Tools.Ribbon;
 using System;
 using System.Collections.Generic;

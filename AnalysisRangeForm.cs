@@ -72,14 +72,19 @@ namespace WeatherCalc
         {
             startTask = (startListBox.SelectedItem as TaskItem)?.Task;
             endTask = (finishListBox.SelectedItem as TaskItem)?.Task;
-            if(rangeReportCheckBox.Checked && (startTask == null || endTask == null))
+
+            if (rangeReportCheckBox.Checked &&
+                !CheckValidTaskRange(startTask, endTask))
             {
-            if (!CheckValidTaskRange(startTask, endTask))
-            {
-                MessageBox.Show("Please select a valid range of tasks (start task must come before end task and both must be selected).", "Invalid Task Range", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Please select a valid range of tasks (start task must come before end task and both must be selected).",
+                    "Invalid Task Range",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
                 return;
             }
-            }
+
             DialogResult = DialogResult.OK;
             Close();
         }
