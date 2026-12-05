@@ -35,7 +35,6 @@ public class TimeStats
         var sorted = data.OrderBy(x => x).ToList();
         int n = sorted.Count;
 
-        // Basic Stats (Zeros are naturally included here)
         double mean = sorted.Average();
         double max = sorted[n - 1];
         double min = sorted[0];
@@ -44,8 +43,7 @@ public class TimeStats
         double p50 = GetPercentile(sorted, 0.50);
         double p70 = GetPercentile(sorted, 0.70);
         double p90 = GetPercentile(sorted, 0.90);
-        // the E values are percentages of exceedance, since the results are non-linear and
-        // not a mathematical distribution
+
         double e0 = GetPercentile(sorted, 0.0);
         double e10 = GetPercentile(sorted, 0.10);
         double e20 = GetPercentile(sorted, 0.20);
@@ -58,12 +56,8 @@ public class TimeStats
         double e90 = GetPercentile(sorted, 0.90);
         double e100 = GetPercentile(sorted, 1.0);
 
-        // calculate the mean of the highest 10% of the data (E90)
         double meanE90 = sorted.Skip((int)(0.9 * n)).Average();
 
-        // Weibull MLE with Zero-Handling
-        // We use a tiny offset for the Log operations to prevent Infinity errors.
-        // For time delays in hours, 1e-7 (0.3 milliseconds) is usually negligible.
         double eps = 1e-7;
 
         double shapeK = EstimateShape(sorted, eps);
@@ -98,7 +92,7 @@ public class TimeStats
 
             foreach (var val in data)
             {
-                double x = Math.Max(val, eps); // The "Zero-Fix"
+                double x = Math.Max(val, eps);
                 double lnX = Math.Log(x);
                 double x_k = Math.Pow(x, k);
 

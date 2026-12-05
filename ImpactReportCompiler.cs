@@ -43,15 +43,12 @@ namespace WeatherCalc
         {
             try
             {
-                // trim the file name to just the name with no extension or path
                 string projectName = Path.GetFileNameWithoutExtension(currentProject.FullName);
                 string outputDirectory = Path.Combine(@"C:\WeatherFiles\WeatherNavigator\Output Reports");
 
-                // Set up to compile lists of delayed tasks - whole project
                 DelayRecords fullDelayRecords = new DelayRecords();
                 fullDelayRecords.SetUpFullDelayLists(currentProject);
 
-                // Set up to compile lists of delayed tasks - chosen task range
                 DelayRecords rangeDelayRecords = new DelayRecords();
                 if (generateRangeReport)
                 {
@@ -62,16 +59,12 @@ namespace WeatherCalc
                     endRangeTaskEnd = finishTask.EarlyFinish;
                 }
 
-                // Record original project start
                 DateTime originalStart = currentProject.ProjectStart;
 
-                // Get the calendar list
                 List<string> calendarList = File.ReadAllLines(@"C:\WeatherFiles\WeatherNavigator\ParamList.txt").ToList();
 
-                // Prepare to record the whole project data
                 List<(int Year, DateTime Start, DateTime Finish, double Delay)> fullRecordedData = new List<(int, DateTime, DateTime, double)>();
 
-                // Prepare to record the chosen task range data
                 List<(int Year, DateTime Start, DateTime Finish, double Delay)> rangeRecordedData = new List<(int, DateTime, DateTime, double)>();
 
                 // Custom calendar date ranges have been set at 01-01-2000 to 31-12-2072 to suit MSP date limits
@@ -96,13 +89,10 @@ namespace WeatherCalc
                                                  originalStart.Hour, originalStart.Minute, originalStart.Second,
                                                  originalStart.Millisecond, originalStart.Kind);
 
-                    // Record unaffected duration project parameters
                     currentProject.ProjectStart = newCleanStart;
                     newCleanFinish = currentProject.ProjectFinish;
                     newCleanDuration = (newCleanFinish - newCleanStart).TotalHours;
 
-                    // Clean (unaffected) task range baseline: the project is already at the 2075 start,
-                    // so the task dates can be read directly
                     if (generateRangeReport)
                     {
                         newCleanRangeStart = startTask.EarlyStart;
@@ -110,7 +100,6 @@ namespace WeatherCalc
                         newCleanRangeDuration = (newCleanRangeFinish - newCleanRangeStart).TotalHours;
                     }
 
-                    // Work out the exact number of iterations once, so the progress bar is accurate
                     int totalSteps = 0;
                     for (int y = 2001; y <= 2071; y++)
                     {
@@ -126,15 +115,12 @@ namespace WeatherCalc
                     working.SetProgressMaximum(totalSteps);
                     fullRecordedData.Capacity = fullRecordedData.Count + totalSteps;
 
-                    // Iterate through the years and record the impact of weather on the project duration,
-                    // by comparing to the unaffected duration
                     int progressCounter = 0;
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     long lastUiUpdate = 0;
 
                     for (int year = 2001; year <= 2071; year++)
                     {
-                        // clamp the day so 29 Feb (or 31st) doesn't throw in shorter months/years
                         int daysInMonth = DateTime.DaysInMonth(year, month);
                         int day = Math.Min(originalStart.Day, daysInMonth);
 
@@ -153,7 +139,6 @@ namespace WeatherCalc
                                 break;
                         }
 
-                        // Build the base date once per year, using the clamped day
                         DateTime baseDate = new DateTime(year, month, day,
                                                 originalStart.Hour, originalStart.Minute, originalStart.Second,
                                                 originalStart.Millisecond, originalStart.Kind);
@@ -162,7 +147,6 @@ namespace WeatherCalc
                         {
                             progressCounter++;
 
-                            // let the progress bar and gif update, at most ~10 times a second
                             if (sw.ElapsedMilliseconds - lastUiUpdate >= 100)
                             {
                                 working.SetProgress(progressCounter);
@@ -170,24 +154,18 @@ namespace WeatherCalc
                                 lastUiUpdate = sw.ElapsedMilliseconds;
                             }
 
-                            // span the check before and after the original start day
                             DateTime newStart = baseDate.AddDays(offset);
 
-                            // Update the project start date
                             currentProject.ProjectStart = newStart;
 
-                            // Record end date and new duration - full project
                             DateTime newFinish = currentProject.ProjectFinish;
                             double newDurationInHours = (newFinish - newStart).TotalHours;
                             double newDelayInHours = newDurationInHours - newCleanDuration;
 
-                            // Record the new statistical data - full project
                             fullRecordedData.Add((year, newStart, newFinish, newDelayInHours));
-
-                            // Update the task delay records - full project                            
+                          
                             fullDelayRecords.UpdateAllDelayRecords(currentProject);
 
-                            // Do similar for the task range
                             if (generateRangeReport)
                             {
                                 DateTime newRangeStart = startTask.EarlyStart;
@@ -201,14 +179,12 @@ namespace WeatherCalc
                         }
                     }
 
-                    working.SetProgress(totalSteps);   // finish at 100%
+                    working.SetProgress(totalSteps);
                 }
                 finally
                 {
-                    // Restore the project even if something failed part-way through
                     try
                     {
-                        // Put the original start back in place
                         currentProject.ProjectStart = originalStart;
                     }
                     finally
@@ -223,7 +199,7 @@ namespace WeatherCalc
                 //***************************************************************************************************//
                 // Prepare Full Project Report
                 //***************************************************************************************************//
-                // Get statistics for the whole project...
+
                 List<double> fullDelays = new List<double>();
                 for (int x = 0; x < fullRecordedData.Count; x++)
                 {
@@ -231,7 +207,6 @@ namespace WeatherCalc
                 }
                 TimeStats.ResultExceedance statsEx = TimeStats.Calculate(fullDelays);
 
-                // create the ScottPllot histogram for the report...
                 List<int> intFullDelays = fullDelays
                 .Select(d => (int)Math.Round(d, MidpointRounding.AwayFromZero))
                 .ToList();
@@ -239,10 +214,7 @@ namespace WeatherCalc
                 string HistogramOutputDirectory = "C:\\WeatherFiles\\WeatherNavigator\\" + ref_fileN + "\\WeatherHistogram.png";
                 HistogramGenerator.SaveDelayHistogram(intFullDelays, HistogramOutputDirectory, ScottPlot.Colors.Blue, 0.2);
 
-                // 2. Use the existing image path directly (HistogramOutputDirectory already contains the full path + filename)
                 string histogramImagePath = HistogramOutputDirectory;
-
-                // get the calendars that the project is using, for the report
 
                 SortedSet<string> usedCalendars = GetCalendars(currentProject);
 
@@ -278,7 +250,6 @@ namespace WeatherCalc
                 string reportName = projectName + "_ImpactReport.pdf";
                 string McombinedPdfFilePath = Path.Combine(@"C:\WeatherFiles\WeatherNavigator\Output Reports", reportName);
 
-                // Part 1: MigraDoc report -> PDF bytes
                 MigraDoc.DocumentObjectModel.Document Mfirst = MigraImpactReport.CreateDocument(
                     MReportData,
                     @"C:\WeatherFiles\Icons\WW.png",
@@ -293,10 +264,8 @@ namespace WeatherCalc
                     firstPdf = ms.ToArray();
                 }
 
-                // Part 2:
                 byte[] secondPdf = fullDelayRecords.ToPdfBytes();
 
-                // Merge with PDFsharp
                 PdfMerger.Merge(new[] { firstPdf, secondPdf }, McombinedPdfFilePath);
 
                 ShowPdfFile(McombinedPdfFilePath);
@@ -306,9 +275,9 @@ namespace WeatherCalc
                 //**********************************************************************************************************//
                 if (!generateRangeReport)
                 {
-                    return; // Exit if the range report is not requested
+                    return;
                 }
-                // Get statistics for the task range...
+
                 List<double> taskRangeDelays = new List<double>();
                 for (int x = 0; x < rangeRecordedData.Count; x++)
                 {
@@ -316,7 +285,6 @@ namespace WeatherCalc
                 }
                 TimeStats.ResultExceedance rangeStatsEx = TimeStats.Calculate(taskRangeDelays);
 
-                // create the ScottPllot histogram for the report...
                 List<int> intTaskRangeDelays = taskRangeDelays
                 .Select(d => (int)Math.Round(d, MidpointRounding.AwayFromZero))
                 .ToList();
@@ -324,7 +292,6 @@ namespace WeatherCalc
                 string rangeHistogramOutputDirectory = "C:\\WeatherFiles\\WeatherNavigator\\" + ref_fileN + "\\RangeWeatherHistogram.png";
                 HistogramGenerator.SaveDelayHistogram(intTaskRangeDelays, rangeHistogramOutputDirectory, ScottPlot.Colors.Blue, 0.2);
 
-                // 2. Use the existing image path directly (HistogramOutputDirectory already contains the full path + filename)
                 string rangeHistogramImagePath = rangeHistogramOutputDirectory;
 
                 MigraTaskRangeReportData MRangeReportData = new MigraTaskRangeReportData
@@ -354,12 +321,9 @@ namespace WeatherCalc
                     E100 = new DelayStat(rangeStatsEx.E100)
                 };
 
-                // (MRangeReportData initialisation)
-                // CHECK THIS:
                 string rangeReportName = projectName + "_RangeImpactReport.pdf";
                 string MRangeCombinedPdfFilePath = Path.Combine(@"C:\WeatherFiles\WeatherNavigator\Output Reports", rangeReportName);
 
-                // Part 1: MigraDoc report -> PDF bytes
                 MigraDoc.DocumentObjectModel.Document MRangefirst = MigraRangeImpactReport.CreateRangeDocument(
                     MRangeReportData,
                     rangeHistogramImagePath);
@@ -373,10 +337,8 @@ namespace WeatherCalc
                     firstRangePdf = ms.ToArray();
                 }
 
-                // Part 2:
                 byte[] secondRangePdf = rangeDelayRecords.ToPdfBytes();
 
-                // Merge with PDFsharp
                 PdfMerger.Merge(new[] { firstRangePdf, secondRangePdf }, MRangeCombinedPdfFilePath);
 
                 ShowPdfFile(MRangeCombinedPdfFilePath);
@@ -387,7 +349,6 @@ namespace WeatherCalc
             }
             catch (Exception ex)
             {
-                // Handle exceptions appropriately (logging, user feedback, etc.)
                 System.Diagnostics.Debug.WriteLine($"Error: {ex}");
                 System.Windows.Forms.MessageBox.Show($"An error occurred: {ex.Message}");
             }
@@ -442,7 +403,6 @@ public void AddSingleGateTask(
             return;
         }
 
-        // Gate already exists if the original links to a task marked as a gate
         if (int.TryParse(original.Text2, out int existingUid) && existingUid > 0)
         {
             MSP.Task existing = null;
@@ -462,7 +422,6 @@ public void AddSingleGateTask(
             }
         }
 
-        // Read everything from the original before changing anything
         string trueOriginalCalendar = string.IsNullOrEmpty(previousCalendar)
             ? original.Calendar
             : previousCalendar;
@@ -471,7 +430,6 @@ public void AddSingleGateTask(
         string originalName = original.Name;
         int originalUid = original.UniqueID;
 
-        // Create the gate first, so a failure leaves the original untouched
         MSP.Task gate;
         try
         {
@@ -483,7 +441,6 @@ public void AddSingleGateTask(
             return;
         }
 
-        // Gate runs on the window calendar and holds the original's real calendar for removal
         gate.Duration = projectApp.DurationValue("1 hrs");
         gate.Calendar = windowCalendar;
         gate.Predecessors = originalPredecessors;
@@ -493,7 +450,6 @@ public void AddSingleGateTask(
         gate.Text5 = originalSuccessors;
         gate.Text6 = "WindowGate";
 
-        // Original runs on 24 Hours and follows the gate
         original.Text2 = gate.UniqueID.ToString();
         original.Text4 = originalPredecessors;
         original.Text5 = originalSuccessors;
@@ -586,7 +542,7 @@ public void AddSingleGateTask(
             string newCalendar, string previousCalendar)
         {
             if (_processingGates)
-                return; // prevent re-entrancy
+                return;
 
             _processingGates = true;
 
@@ -614,8 +570,6 @@ public void AddSingleGateTask(
                     newCalendar.IndexOf("Window",
                         StringComparison.OrdinalIgnoreCase) >= 0;
 
-
-                // Find existing gate (if any)
                 MSP.Task gate = null;
 
                 if (!string.IsNullOrEmpty(task.Text2))
@@ -638,11 +592,6 @@ public void AddSingleGateTask(
 
                 Log($"ProcessGates UID={taskUniqueID}, NewCalendar='{newCalendar}', GateExists={gateExists}");
 
-
-                //
-                // Case 1:
-                // No gate exists and user selected a normal calendar.
-                //
                 if (!gateExists && !isWindowCalendar)
                 {
                     if (!string.IsNullOrEmpty(task.Text2))
@@ -651,11 +600,6 @@ public void AddSingleGateTask(
                     return;
                 }
 
-
-                //
-                // Case 2:
-                // No gate exists and user selected a Window calendar.
-                //
                 if (!gateExists && isWindowCalendar)
                 {
                     Log("Window calendar selected and no gate exists. Adding gate.");
@@ -670,41 +614,23 @@ public void AddSingleGateTask(
                     return;
                 }
 
-
-                //
-                // Case 3:
-                // Gate exists and user selected a non-Window calendar.
-                //
                 if (gateExists && !isWindowCalendar)
                 {
                     Log("Non-Window calendar selected and gate exists. Removing gate.");
 
                     RemoveSingleGateTask(projectApp, currentProject, taskUniqueID);
 
-                    // The user's choice takes priority over the restored original
                     task.Calendar = newCalendar;
                     return;
                 }
 
-                //
-                // Case 4:
-                // Gate exists and user selected another Window calendar.
-                // Update the existing gate in place. Removing and re-adding it would
-                // change its ID and move it to the end of the task list.
-                //
                 if (gateExists && isWindowCalendar)
                 {
                     Log("Window calendar changed while gate exists. Updating gate calendar.");
 
-                    // The gate runs on the new Window calendar
                     gate.Calendar = newCalendar;
 
-                    // The original task must stay on 24 Hours, since the user's edit
-                    // has just put the Window calendar on it
                     task.Calendar = "24 Hours";
-
-                    // gate.Text3 still holds the true original calendar, so leave it alone.
-                    // Predecessors and the gate link are also unchanged.
 
                     return;
                 }
@@ -730,7 +656,7 @@ public void AddSingleGateTask(
                     @"C:\VSLogs\weathercalc_addin.log",
                     $"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}");
             }
-            catch { /* never let logging itself crash the handler */ }
+            catch { }
         }
 
         public SortedSet<string> GetCalendars(MSP.Project currentProject)

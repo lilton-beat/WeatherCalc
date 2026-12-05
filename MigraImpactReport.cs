@@ -1,4 +1,24 @@
-﻿using Microsoft.Office.Interop.MSProject;
+﻿// Copyright 2026 Derek Birnie
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+// Use of MigraDoc and PdfSharp libraries for PDF generation and manipulation
+// is subject to their respective licenses. Please refer to the official documentation for more information.
+// MigraDoc: https://www.pdfsharp.net/MigraDocOverview.ashx
+// PdfSharp: https://www.pdfsharp.net/PdfSharpOverview.ashx
+
+
+using Microsoft.Office.Interop.MSProject;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
@@ -9,15 +29,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-// NuGet: PDFsharp-MigraDoc (6.1 or later; pulls in PdfSharp automatically)
-// Works on .NET Framework 4.7.2 (Core build uses the .NET Standard 2.0 package).
-
 namespace WeatherCalc
 {
-   
-
-
-
     public class DelayStat
     {
         public int Hours { get; set; }
@@ -25,9 +38,7 @@ namespace WeatherCalc
 
         public DelayStat(double h)
         {
-            // Claude suggests:
             Hours = (int)Math.Round(h, MidpointRounding.AwayFromZero);
-            //Hours = (int)h;
             Days = Math.Round(h / 24.0 * 2.0, MidpointRounding.AwayFromZero) / 2.0;
         }
     }
@@ -115,10 +126,7 @@ namespace WeatherCalc
 
     public static class MigraRangeImpactReport
     {
-        // Same colour as QuestPDF's Colors.Blue.Lighten5 (#E3F2FD)
         private static readonly Color PaleBlue = new Color(227, 242, 253);
-
-        // Builds the report and saves it as a PDF file.
         public static string Generate(
             MigraTaskRangeReportData data,
             string histogramImagePath,
@@ -136,14 +144,11 @@ namespace WeatherCalc
             MigraTaskRangeReportData data,
             string histogramImagePath)
         {
-            // Read images into memory up front so no file lock is held.
-            // MigraDoc accepts images as "base64:..." strings instead of file paths.
             string histogramSource = "base64:" + Convert.ToBase64String(File.ReadAllBytes(histogramImagePath));
 
             var document = new Document();
             document.Info.Title = "Task Range Impact Report";
 
-            // Default text style (12pt)
             var normal = document.Styles[StyleNames.Normal];
             normal.Font.Name = "Arial";
             normal.Font.Size = 12;
@@ -155,9 +160,8 @@ namespace WeatherCalc
             section.PageSetup.TopMargin = Unit.FromCentimeter(1.5);
             section.PageSetup.BottomMargin = Unit.FromCentimeter(1.5);
 
-            const double contentWidthCm = 21.0 - 3.0; // A4 width minus left/right margins
+            const double contentWidthCm = 21.0 - 3.0;
 
-            // #2 Report title, centred
             var title = section.AddParagraph("Task Range Impact Report");
             title.Format.Alignment = ParagraphAlignment.Center;
             title.Format.SpaceBefore = 14;
@@ -165,7 +169,6 @@ namespace WeatherCalc
             title.Format.Font.Size = 12;
             title.Format.Font.Bold = true;
 
-            // Histogram: 13cm x 9cm PNG, centred
             var imagePara = section.AddParagraph();
             imagePara.Format.Alignment = ParagraphAlignment.Center;
             imagePara.Format.SpaceAfter = 14;
@@ -174,14 +177,12 @@ namespace WeatherCalc
             histogram.Width = Unit.FromCentimeter(13);
             histogram.Height = Unit.FromCentimeter(9);
 
-            // #3 Two-column details table (7cm + 9cm = 16cm), centred
             var table = section.AddTable();
             table.Borders.Visible = false;
             table.Rows.LeftIndent = Unit.FromCentimeter((contentWidthCm - 16) / 2);
             table.AddColumn(Unit.FromCentimeter(7));   // labels
             table.AddColumn(Unit.FromCentimeter(9));   // values
 
-            // Lets very long names with no spaces (such as file names) wrap inside the cell
             string Breakable(string s) =>
                 s?.Replace("_", "_\u200B").Replace("\\", "\\\u200B").Replace("-", "-\u200B").Replace(".", ".\u200B");
 
@@ -204,7 +205,6 @@ namespace WeatherCalc
             Row("Output Directory:", data.OutputDirectory, boldLabel: true);
             Blank();
             Row("Range Start Task:", data.StartTaskName, boldLabel: true);
-            // change next row to show hours and minutes as well as days, e.g. "123 (5.0)" becomes "123h 0m (5.0)"
             Row("Range Start Date:", data.StartTaskStart == DateTime.MinValue ? "N/A" : data.StartTaskStart.ToString("dd/MM/yyyy HH:mm"));
             Blank();
             Row("Range Finish Task:", data.EndTaskName, boldLabel: true);
@@ -225,8 +225,6 @@ namespace WeatherCalc
 
             return document;
         }
-
-        // Convenience: render an already-built document to a stream.
         public static void RenderToStream(Document document, Stream output)
         {
             var renderer = new PdfDocumentRenderer { Document = document };
@@ -238,8 +236,6 @@ namespace WeatherCalc
     public static class MigraImpactReport
     {
         private static readonly Color PaleBlue = new Color(227, 242, 253);
-
-        // Builds the report and saves it as a PDF file.
         public static string Generate(
             MigraWeatherImpactReportData data,
             string logoPath,
@@ -254,23 +250,17 @@ namespace WeatherCalc
 
             return outputPdfPath;
         }
-
-        // Builds the report as a MigraDoc Document without rendering it.
-        // The caller decides what to do with it (render to a file, a stream, etc.).
         public static Document CreateDocument(
             MigraWeatherImpactReportData data,
             string logoPath,
             string histogramImagePath)
         {
-            // Read images into memory up front so no file lock is held.
-            // MigraDoc accepts images as "base64:..." strings instead of file paths.
             string logoSource = "base64:" + Convert.ToBase64String(File.ReadAllBytes(logoPath));
             string histogramSource = "base64:" + Convert.ToBase64String(File.ReadAllBytes(histogramImagePath));
 
             var document = new Document();
             document.Info.Title = "Impact Report";
 
-            // Default text style (12pt)
             var normal = document.Styles[StyleNames.Normal];
             normal.Font.Name = "Arial";
             normal.Font.Size = 12;
@@ -282,9 +272,8 @@ namespace WeatherCalc
             section.PageSetup.TopMargin = Unit.FromCentimeter(1.5);
             section.PageSetup.BottomMargin = Unit.FromCentimeter(1.5);
 
-            const double contentWidthCm = 21.0 - 3.0; // A4 width minus left/right margins
+            const double contentWidthCm = 21.0 - 3.0;
 
-            // #1 Title + logo on a shared pale-blue band
             var banner = section.AddTable();
             banner.Borders.Visible = false;
             banner.Shading.Color = PaleBlue;
@@ -307,7 +296,6 @@ namespace WeatherCalc
             bannerText.Format.Font.Size = 18;
             bannerText.Format.Font.Bold = true;
 
-            // #2 Report title, centred
             var title = section.AddParagraph("Impact Report");
             title.Format.Alignment = ParagraphAlignment.Center;
             title.Format.SpaceBefore = 14;
@@ -315,7 +303,6 @@ namespace WeatherCalc
             title.Format.Font.Size = 18;
             title.Format.Font.Bold = true;
 
-            // Histogram: 13cm x 9cm PNG, centred
             var imagePara = section.AddParagraph();
             imagePara.Format.Alignment = ParagraphAlignment.Center;
             imagePara.Format.SpaceAfter = 14;
@@ -324,14 +311,12 @@ namespace WeatherCalc
             histogram.Width = Unit.FromCentimeter(13);
             histogram.Height = Unit.FromCentimeter(9);
 
-            // #3 Two-column details table (7cm + 9cm = 16cm), centred
             var table = section.AddTable();
             table.Borders.Visible = false;
             table.Rows.LeftIndent = Unit.FromCentimeter((contentWidthCm - 16) / 2);
             table.AddColumn(Unit.FromCentimeter(7));   // labels
             table.AddColumn(Unit.FromCentimeter(9));   // values
 
-            // Lets very long names with no spaces (such as file names) wrap inside the cell
             string Breakable(string s) =>
                 s?.Replace("_", "_\u200B").Replace("\\", "\\\u200B").Replace("-", "-\u200B").Replace(".", ".\u200B");
 
@@ -360,7 +345,6 @@ namespace WeatherCalc
             Row("Output Directory:", data.OutputDirectory, boldLabel: true);
             Blank();
             Row("Calendars:", "", boldLabel: true);
-            // revise the next 2 rows to use both columns for calendar names, and wrap long names with no spaces
             var calendars = data.CalendarSet.ToList();
             for (int i = 0; i < calendars.Count; i += 2)
             {
@@ -386,8 +370,6 @@ namespace WeatherCalc
 
             return document;
         }
-
-        // Convenience: render an already-built document to a stream.
         public static void RenderToStream(Document document, Stream output)
         {
             var renderer = new PdfDocumentRenderer { Document = document };

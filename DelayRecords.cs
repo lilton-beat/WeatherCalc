@@ -1,16 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using MigraDoc.DocumentObjectModel;
-using MigraDoc.Rendering;
-using PdfSharp.Fonts;
-using MSP = Microsoft.Office.Interop.MSProject; // adjust if your alias differs
-
-// Copyright 2026 Derek Birnie
+﻿// Copyright 2026 Derek Birnie
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -24,15 +12,21 @@ using MSP = Microsoft.Office.Interop.MSProject; // adjust if your alias differs
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
-// NuGet: PDFsharp-MigraDoc (no QuestPDF needed by this class)
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using MigraDoc.DocumentObjectModel;
+using MigraDoc.Rendering;
+using PdfSharp.Fonts;
+using MSP = Microsoft.Office.Interop.MSProject; // adjust if your alias differs
 
 public class DelayRecords
 {
     public List<TaskRecord> extendedTaskList { get; } = new List<TaskRecord>();
     public List<TaskRecord> delayedWindowTaskList { get; } = new List<TaskRecord>();
-
-    // add a method to add all of the project's tasks to the lists:
     public void SetUpFullDelayLists(MSP.Project project)
     {
         if (project == null)
@@ -53,15 +47,13 @@ public class DelayRecords
         foreach (MSP.Task task in project.Tasks)
         {
             if (task == null) continue;
-            // add tasks within and including the range startTask to FinishTask           
+                     
             if (task.ID >= startTask.ID && task.ID <= finishTask.ID) 
-            {
-                // add to extendedTaskList
+            {               
                 AddTask(project, task);           
                 MSP.Task gateTask = FindAssociatedGateTask(project, task);
                 if (gateTask != null)
                 {
-                    // add to delayedWindowTaskList
                     AddTask(project, gateTask);
                 }
             }
@@ -76,7 +68,6 @@ public class DelayRecords
         bool isGate = IsGateTask(task.Name);
         var targetList = isGate ? delayedWindowTaskList : extendedTaskList;
 
-        // Already added (e.g. a gate inside the range that is also found via its base task)
         if (targetList.Any(r => r.TaskUniqueId == task.UniqueID))
             return;
 
@@ -95,18 +86,16 @@ public class DelayRecords
         if (record == null)
             return;
 
-        // Cache all COM calls
         var taskStart = task.Start;
         var taskFinish = task.Finish;
 
-        // Validate dates exist
         if (taskStart == null || taskFinish == null)
             return;
 
         double elapsedHours = (taskFinish - taskStart).TotalHours;
         double delay = elapsedHours - record.TaskDuration;
 
-        if (Math.Abs(delay) > 0.01)  // Account for floating-point precision
+        if (Math.Abs(delay) > 0.01)
         {
             record.TaskDelayFrequency++;
             record.DelaySum += delay;
@@ -173,7 +162,6 @@ public class DelayRecords
 
             bool inRange = task.ID >= startTask.ID && task.ID <= finishTask.ID;
 
-            // A gate added for a task in the range may itself be outside the ID range
             bool isListedGate = IsGateTask(task.Name) &&
                                 delayedWindowTaskList.Any(r => r.TaskUniqueId == task.UniqueID);
 
@@ -214,7 +202,6 @@ public class DelayRecords
             if (found == null || !IsGateTask(found.Name))
                 continue;
 
-            // "Helicopter Crew Change - Gate" -> "Helicopter Crew Change"
             string stripped = System.Text.RegularExpressions.Regex
                 .Replace(found.Name, @"\s*[-–—:]*\s*gate\s*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
                 .Trim();
@@ -258,7 +245,7 @@ public class DelayRecords
         foreach (var task in tasks.OrderByDescending(t => t.DelaySum))
         {
             if (task.TaskDelayFrequency == 0 || task.TaskDuration == 0)
-                continue; // Skip tasks with no delays or zero duration (summary tasks)
+                continue;
 
             writer.WriteLine("{0,-50} {1,-10:F2} {2,-10} {3,-10:F2}",
                 TruncateTaskName(task.TaskName, 48),
@@ -273,11 +260,6 @@ public class DelayRecords
         return name?.Length > maxLength ? name.Substring(0, maxLength - 3) + "..." : name ?? "";
     }
 
-    // ---------------------------------------------------------------------
-    // PDF output (PDFsharp / MigraDoc)
-    // ---------------------------------------------------------------------
-
-    // Builds the report and saves it as a PDF file.
     public void SaveToPDF(string filePath)
     {
         if (string.IsNullOrWhiteSpace(filePath))
@@ -294,8 +276,6 @@ public class DelayRecords
             Debug.WriteLine($"Error writing PDF: {ex.Message}");
         }
     }
-
-    // Builds the report as PDF bytes (handy for merging with other PDFs in memory).
     public byte[] ToPdfBytes()
     {
         var renderer = new PdfDocumentRenderer { Document = CreateDocument() };
@@ -308,16 +288,13 @@ public class DelayRecords
         }
     }
 
-    // Builds the report as a MigraDoc Document without rendering it.
     public Document CreateDocument()
     {
-        // Needed once per app run for the Core build of PDFsharp on Windows.
         if (!GlobalFontSettings.UseWindowsFontsUnderWindows)
             GlobalFontSettings.UseWindowsFontsUnderWindows = true;
 
         var document = new Document();
 
-        // Default text style (10pt)
         var normal = document.Styles[StyleNames.Normal];
         normal.Font.Name = "Arial";
         normal.Font.Size = 10;
@@ -355,7 +332,7 @@ public class DelayRecords
         IEnumerable<TaskRecord> tasks,
         double spaceBefore)
     {
-        const double contentWidthCm = 21.0 - 3.0; // A4 width minus left/right margins
+        const double contentWidthCm = 21.0 - 3.0;
 
         var rows = tasks
             .Where(task => task.TaskDelayFrequency != 0 && task.TaskDuration != 0)

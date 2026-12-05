@@ -1,11 +1,4 @@
-﻿using PdfSharp.Fonts;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using MSP = Microsoft.Office.Interop.MSProject;
-using WinForms = System.Windows.Forms;
-
-// Copyright 2026 Derek Birnie
+﻿// Copyright 2026 Derek Birnie
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -19,13 +12,20 @@ using WinForms = System.Windows.Forms;
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using PdfSharp.Fonts;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MSP = Microsoft.Office.Interop.MSProject;
+using WinForms = System.Windows.Forms;
+
 namespace WeatherCalc
 {
     public partial class ThisAddIn
     {
-        private bool _isUpdating = false;      // true only while OUR code is making changes
+        private bool _isUpdating = false;      
         private bool _gateChangePending = false;
-        private WinForms.Timer _gateTimer;     // using WinForms = System.Windows.Forms;
+        private WinForms.Timer _gateTimer;     
 
         //private int _pendingTaskUid;
         //private string _pendingCalendar;
@@ -43,7 +43,7 @@ namespace WeatherCalc
                     @"C:\VSLogs\weathercalc_addin.log",
                     $"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}");
             }
-            catch { /* never let logging itself crash the handler */ }
+            catch {  }
         }
 
         private void Application_ProjectBeforeTaskChange(
@@ -58,7 +58,6 @@ namespace WeatherCalc
             if (Field != MSP.PjField.pjTaskCalendar)
                 return;
 
-            // Read the old value here, before Project applies the edit
             string previousCalendar = tsk.Calendar ?? "";
             string newCalendar = NewVal?.ToString() ?? "";
 
@@ -102,7 +101,6 @@ namespace WeatherCalc
 
             try
             {
-                // Snapshot the keys so the loop is safe if the dictionary changes
                 foreach (var change in _pendingGateChanges.ToList())
                 {
                     string previousCalendar;
@@ -141,7 +139,6 @@ namespace WeatherCalc
 
         private void ThisAddIn_Startup(object sender, System.EventArgs e)
         {
-            // Ensure PDFSharp uses Windows fonts for better compatibility with MS Project.
             GlobalFontSettings.UseWindowsFontsUnderWindows = true;            
 
             _gateTimer = new WinForms.Timer { Interval = 300 };

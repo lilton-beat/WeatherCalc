@@ -12,6 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// Use of ScottPlot library for generating histograms of weather delay data
+// is subject to the terms of the Apache License, Version 2.0. Reference: https://github.com/ScottPlot/ScottPlot
+
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -1,8 +1,3 @@
-
-using System;
-using System.Diagnostics;
-using System.IO;
-
 // Copyright 2026 Derek Birnie
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,17 +12,20 @@ using System.IO;
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System;
+using System.Diagnostics;
+using System.IO;
+
 namespace MyCompany.WeatherNavigatorV2
 {
     public class DirectoryCreator
     {
-        private string directoryName; // Ensure this field is defined in your class
+        private string directoryName;
 
         public void CreateDirectory(string name)
         {
             string dn = Path.Combine("C:\\WeatherFiles\\WeatherNavigator", name);
-            //string dn = "C:\\WeatherFiles\\WeatherNavigator\\" + name + "\\";
-            string directoryPath = dn; // Use 'this' to refer to the instance variable
+            string directoryPath = dn;
             this.directoryName = dn;
 
             try
