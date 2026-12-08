@@ -60,6 +60,12 @@ namespace WeatherCalc
                 }
 
                 DateTime originalStart = currentProject.ProjectStart;
+                // check that the original start date is withn the range of 2003 to 2073
+                if (originalStart.Year < 2003 || originalStart.Year > 2073)
+                {
+                    System.Windows.Forms.MessageBox.Show("The project start date is outside the range of 2003 to 2073. Please adjust the project start date and try again.", "Invalid Project Start Date", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                    return;
+                }
 
                 List<string> calendarList = File.ReadAllLines(@"C:\WeatherFiles\WeatherNavigator\ParamList.txt").ToList();
 
@@ -67,10 +73,10 @@ namespace WeatherCalc
 
                 List<(int Year, DateTime Start, DateTime Finish, double Delay)> rangeRecordedData = new List<(int, DateTime, DateTime, double)>();
 
-                // Custom calendar date ranges have been set at 01-01-2000 to 31-12-2072 to suit MSP date limits
-                // so we iterate over 2001 to 2071 to keep away from edge cases.
-                // The project will likely lie in the 2001 to 2071 range so record
-                // the base duration with the project moved to 2075, outside the custom calendars' range...
+                // Custom calendar date ranges have been set at 01-01-2002 to 31-12-2074 to suit MSP date limits
+                // so we iterate over 2003 to 2073 to keep away from edge cases.
+                // The project will likely lie in the 2003 to 2073 range so record
+                // the base duration with the project moved to 2080, outside the custom calendars' range...
 
                 WorkingForm working = new WorkingForm();
 
@@ -83,9 +89,9 @@ namespace WeatherCalc
 
                     int month = originalStart.Month;
 
-                    // Clean (unaffected) full project baseline. Clamp the day so 29 Feb doesn't throw in 2075 (not a leap year)
-                    int cleanDay = Math.Min(originalStart.Day, DateTime.DaysInMonth(2075, month));
-                    newCleanStart = new DateTime(2075, month, cleanDay,
+                    // Clean (unaffected) full project baseline
+                    int cleanDay = Math.Min(originalStart.Day, DateTime.DaysInMonth(2080, month));
+                    newCleanStart = new DateTime(2080, month, cleanDay,
                                                  originalStart.Hour, originalStart.Minute, originalStart.Second,
                                                  originalStart.Millisecond, originalStart.Kind);
 
@@ -101,7 +107,7 @@ namespace WeatherCalc
                     }
 
                     int totalSteps = 0;
-                    for (int y = 2001; y <= 2071; y++)
+                    for (int y = 2003; y <= 2073; y++)
                     {
                         switch (rangeSelector)
                         {
@@ -119,7 +125,7 @@ namespace WeatherCalc
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     long lastUiUpdate = 0;
 
-                    for (int year = 2001; year <= 2071; year++)
+                    for (int year = 2003; year <= 2073; year++)
                     {
                         int daysInMonth = DateTime.DaysInMonth(year, month);
                         int day = Math.Min(originalStart.Day, daysInMonth);

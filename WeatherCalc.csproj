@@ -441,6 +441,7 @@
       <DependentUpon>ChartChooserForm.cs</DependentUpon>
     </Compile>
     <Compile Include="MigraImpactReport.cs" />
+    <Compile Include="WorkingTimeChecker.cs" />
     <Compile Include="WorkingTimeForm.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using DocumentFormat.OpenXml.Presentation;
 using Microsoft.Office.Interop.MSProject;
 using MyCompany.WeatherNavigatorV2;
 using System;
@@ -153,9 +154,11 @@ namespace WeatherCalc
             /*
             process.StartInfo.FileName =
                 @"C:\Users\User\Documents\Embarcadero\Studio\Projects\Win64x\Debug\WeatherEngine2.exe";
-            */
+            
             process.StartInfo.FileName =
                   @"C:\Users\User\Documents\Embarcadero\Studio\Projects\Win64x\Release\WeatherEngine2.exe";
+            */
+            process.StartInfo.FileName = @"C:\Users\User\Documents\Embarcadero\Studio\Projects\WeatherEngine\Win64x\Release\WeatherEngine2.exe";
 
             process.StartInfo.Arguments =
                 $"\"{fileN}\" \"{North}\" \"{East}\" \"{StartD}\" \"{EndD}\" " +

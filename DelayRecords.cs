@@ -92,7 +92,13 @@ public class DelayRecords
         if (taskStart == null || taskFinish == null)
             return;
 
+        // get how long the task has been extended by
         double elapsedHours = (taskFinish - taskStart).TotalHours;
+
+        // get how long the task has been delayed in starting after the predecessor tasks have finished
+        DateTime? latestFinish = GetLatestPredecessorFinish(task);
+        elapsedHours += latestFinish.HasValue ? (taskStart - latestFinish).TotalHours : 0;
+
         double delay = elapsedHours - record.TaskDuration;
 
         if (Math.Abs(delay) > 0.01)
@@ -113,6 +119,9 @@ public class DelayRecords
         if (gateStart == null)
             return;
 
+        // get how long the task has been delayed in starting after the predecessor tasks have finished
+        // this is the delay until a suitable period of working weather is available
+        // in this case the task will not be split as it is windowed
         DateTime? latestFinish = GetLatestPredecessorFinish(gate);
         if (!latestFinish.HasValue)
             return;
@@ -306,15 +315,16 @@ public class DelayRecords
         section.PageSetup.TopMargin = Unit.FromCentimeter(1.5);
         section.PageSetup.BottomMargin = Unit.FromCentimeter(1.5);
 
-        AddTaskSection(section, "EXTENDED TASKS", extendedTaskList, 0);
-        AddTaskSection(section, "DELAYED TASKS", delayedWindowTaskList, 16);
+        AddTaskSection(section, "EXTENDED/DELAYED TASKS", extendedTaskList, 0);
+        AddTaskSection(section, "DELAYED (WINDOWED) TASKS", delayedWindowTaskList, 16);
 
         // Notes block
         AddNote(section, "", 16);
         AddNote(section, "Durations and delays are measured in hours");
-        AddNote(section, "Extended tasks are tasks split as required to suit available working weather, so this is a measure of increase in duration between start and finish dates");
-        AddNote(section, "Delayed tasks are tasks requiring a weather window so this is a measure of delay until a suitable period of working weather is available. If that period is long enough, windowed tasks will be completed in continuity without awaiting the next window");
-        AddNote(section, "Tasks are sorted by frequency x mean delay, tasks with zero delay are excluded");
+        AddNote(section, "Extended/delayed tasks are those delayed in starting and/or split as required to suit available working weather");
+        AddNote(section, "Delayed (windowed) tasks are those delayed until a suitable period of working weather is available for it to be completed without being split;");
+        AddNote(section, "if that period is long enough, further windowed tasks will be completed in continuity");
+        AddNote(section, "Tasks are sorted by frequency x mean delay. Tasks with zero delay are excluded.");
 
         return document;
     }
