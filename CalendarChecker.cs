@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 namespace WeatherCalc
 {
-    internal sealed class WorkingTimeChecker
+    internal sealed class CalendarChecker
     {
         private readonly MSP.Application _projectApplication;
         private readonly MSP.Calendar _calendar;
@@ -16,7 +16,7 @@ namespace WeatherCalc
 
         private List<string> debugOutput = new List<string>();
 
-        public WorkingTimeChecker(
+        public CalendarChecker(
             MSP.Application projectApplication,
             MSP.Calendar calendar,
             string checkFile)

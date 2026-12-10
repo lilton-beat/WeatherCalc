@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using DocumentFormat.OpenXml.Office2021.DocumentTasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -47,12 +48,12 @@ namespace WeatherCalc
                 string outputDirectory = Path.Combine(@"C:\WeatherFiles\WeatherNavigator\Output Reports");
 
                 DelayRecords fullDelayRecords = new DelayRecords();
-                fullDelayRecords.SetUpFullDelayLists(currentProject);
+                fullDelayRecords.SetUpFullDelayLists(currentProject.Tasks);
 
                 DelayRecords rangeDelayRecords = new DelayRecords();
                 if (generateRangeReport)
                 {
-                    rangeDelayRecords.SetUpRangeDelayLists(currentProject, startTask, finishTask);
+                    rangeDelayRecords.SetUpRangeDelayLists(currentProject.Tasks, startTask, finishTask);
                     startRangeTaskName = startTask.Name;
                     endRangeTaskName = finishTask.Name;
                     startRangeTaskStart = startTask.EarlyStart;
@@ -119,11 +120,15 @@ namespace WeatherCalc
                     sampleSize = totalSteps;
 
                     working.SetProgressMaximum(totalSteps);
-                    fullRecordedData.Capacity = fullRecordedData.Count + totalSteps;
+                    fullRecordedData.Capacity = totalSteps;  // Start fresh, no existing items
+                    rangeRecordedData.Capacity = totalSteps;  // Add this too
 
                     int progressCounter = 0;
                     var sw = System.Diagnostics.Stopwatch.StartNew();
                     long lastUiUpdate = 0;
+
+                    // Cache tasks before the loops to avoid COM calls
+                    var cachedTasks = currentProject.Tasks.Cast<MSP.Task>().ToList();
 
                     for (int year = 2003; year <= 2073; year++)
                     {
@@ -169,8 +174,8 @@ namespace WeatherCalc
                             double newDelayInHours = newDurationInHours - newCleanDuration;
 
                             fullRecordedData.Add((year, newStart, newFinish, newDelayInHours));
-                          
-                            fullDelayRecords.UpdateAllDelayRecords(currentProject);
+
+                            fullDelayRecords.UpdateAllDelayRecords(cachedTasks);
 
                             if (generateRangeReport)
                             {
@@ -180,7 +185,7 @@ namespace WeatherCalc
                                 double newRangeDelayInHours = newRangeDurationInHours - newCleanRangeDuration;
                                 rangeRecordedData.Add((year, newRangeStart, newRangeFinish, newRangeDelayInHours));
 
-                                rangeDelayRecords.UpdateAllRangeDelayRecords(currentProject, startTask, finishTask);
+                                rangeDelayRecords.UpdateAllDelayRecords(cachedTasks);
                             }
                         }
                     }
@@ -206,11 +211,8 @@ namespace WeatherCalc
                 // Prepare Full Project Report
                 //***************************************************************************************************//
 
-                List<double> fullDelays = new List<double>();
-                for (int x = 0; x < fullRecordedData.Count; x++)
-                {
-                    fullDelays.Add(fullRecordedData[x].Delay);
-                }
+                List<double> fullDelays = fullRecordedData.Select(r => r.Delay).ToList();
+
                 TimeStats.ResultExceedance statsEx = TimeStats.Calculate(fullDelays);
 
                 List<int> intFullDelays = fullDelays
@@ -284,11 +286,8 @@ namespace WeatherCalc
                     return;
                 }
 
-                List<double> taskRangeDelays = new List<double>();
-                for (int x = 0; x < rangeRecordedData.Count; x++)
-                {
-                    taskRangeDelays.Add(rangeRecordedData[x].Delay);
-                }
+                List<double> taskRangeDelays = rangeRecordedData.Select(r => r.Delay).ToList();
+
                 TimeStats.ResultExceedance rangeStatsEx = TimeStats.Calculate(taskRangeDelays);
 
                 List<int> intTaskRangeDelays = taskRangeDelays

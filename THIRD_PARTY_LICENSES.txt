@@ -1,0 +1,142 @@
+================================================================================
+THIRD-PARTY LICENSE ACKNOWLEDGMENTS
+WeatherCalc Project
+================================================================================
+
+This project uses the following third-party libraries. Please review their
+respective licenses before using this software.
+
+================================================================================
+
+1. PDFsharp-MigraDoc (6.2.4)
+   License: MIT License
+   Source: https://github.com/empira/PDFsharp
+   Description: Library for creating and processing PDF documents
+   
+2. PDFsharp (6.2.4)
+   License: MIT License
+   Source: https://github.com/empira/PDFsharp
+   Description: PDF manipulation library used by PDFsharp-MigraDoc
+
+3. ScottPlot (5.1.59)
+   License: MIT License
+   Source: https://github.com/ScottPlot/ScottPlot
+   Description: Interactive graphing library for .NET
+
+4. SkiaSharp (3.119.0)
+   License: MIT License
+   Source: https://github.com/mono/SkiaSharp
+   Description: Cross-platform 2D graphics API binding
+
+5. SkiaSharp.HarfBuzz (3.119.0)
+   License: MIT License
+   Source: https://github.com/mono/SkiaSharp
+   Description: Text shaping support for SkiaSharp
+
+6. HarfBuzzSharp (8.3.1.1)
+   License: MIT License
+   Source: https://github.com/mono/HarfBuzzSharp
+   Description: Text shaping engine binding
+
+7. BitMiracle.LibTiff.NET (2.4.649)
+   License: MIT License
+   Source: https://github.com/BitMiracle/libtiff.net
+   Description: TIFF image processing library
+
+8. DocumentFormat.OpenXml (3.5.1)
+   License: MIT License
+   Source: https://github.com/OfficeDev/Open-XML-SDK
+   Description: Open XML SDK for Office document manipulation
+
+9. DocumentFormat.OpenXml.Framework (3.5.1)
+   License: MIT License
+   Source: https://github.com/OfficeDev/Open-XML-SDK
+   Description: Framework components for DocumentFormat.OpenXml
+
+10. Google.Protobuf (3.23.0)
+    License: BSD 3-Clause License
+    Source: https://github.com/protocolbuffers/protobuf
+    Description: Protocol Buffers - Google's data serialization format
+
+11. Grpc.Core.Api (2.62.0)
+    License: Apache License 2.0
+    Source: https://github.com/grpc/grpc
+    Description: gRPC core API
+
+12. Grpc.Net.Client (2.62.0)
+    License: Apache License 2.0
+    Source: https://github.com/grpc/grpc-dotnet
+    Description: gRPC client library for .NET
+
+13. Grpc.Net.Common (2.62.0)
+    License: Apache License 2.0
+    Source: https://github.com/grpc/grpc-dotnet
+    Description: Common utilities for gRPC .NET
+
+14. Polly (8.6.6)
+    License: BSD 3-Clause License
+    Source: https://github.com/App-vNext/Polly
+    Description: Resilience and transient-fault-handling library
+
+15. Polly.Core (8.6.6)
+    License: BSD 3-Clause License
+    Source: https://github.com/App-vNext/Polly
+    Description: Core components for Polly
+
+16. Microsoft.Extensions.* (various versions)
+    License: MIT License
+    Source: https://github.com/dotnet/extensions
+    Description: Microsoft .NET extensions and configuration utilities
+    
+    Packages:
+    - Microsoft.Extensions.Configuration (6.0.2)
+    - Microsoft.Extensions.Configuration.Abstractions (6.0.1)
+    - Microsoft.Extensions.Configuration.Binder (6.0.1)
+    - Microsoft.Extensions.Configuration.FileExtensions (6.0.1)
+    - Microsoft.Extensions.Configuration.Json (6.0.1)
+    - Microsoft.Extensions.DependencyInjection.Abstractions (8.0.2)
+    - Microsoft.Extensions.FileProviders.Abstractions (6.0.1)
+    - Microsoft.Extensions.FileProviders.Physical (6.0.1)
+    - Microsoft.Extensions.FileSystemGlobbing (6.0.0)
+    - Microsoft.Extensions.Logging.Abstractions (8.0.3)
+    - Microsoft.Extensions.Primitives (6.0.1)
+
+17. System.* (various versions)
+    License: MIT License
+    Source: https://github.com/dotnet/corefx
+    Description: .NET Framework compatibility and system libraries
+    
+    Packages:
+    - System.Buffers (4.6.1)
+    - System.Collections.Immutable (8.0.0)
+    - System.ComponentModel.Annotations (4.5.0)
+    - System.Configuration.ConfigurationManager (6.0.2)
+    - System.Diagnostics.DiagnosticSource (6.0.1)
+    - System.IO (4.3.0)
+    - System.IO.Compression (4.3.0)
+    - System.IO.Compression.ZipFile (4.3.0)
+    - System.IO.FileSystem.Primitives (4.3.0)
+    - System.IO.Packaging (4.5.0)
+    - System.Memory (4.6.3)
+    - System.Net.Http.WinHttpHandler (7.0.0)
+    - System.Numerics.Vectors (4.6.1)
+
+18. Portable.System.DateTimeOnly (8.0.2)
+    License: MIT License
+    Source: https://github.com/JDateTime2001/System.DateTimeOnly
+    Description: Portable implementation of DateTimeOnly
+
+19. Microsoft.Bcl.* (various versions)
+    License: MIT License
+    Source: https://github.com/dotnet/corefx
+    Description: Backwards Compatibility Library
+    
+    Packages:
+    - Microsoft.Bcl.AsyncInterfaces (8.0.0)
+    - Microsoft.Bcl.TimeProvider (8.0.0)
+
+================================================================================
+
+For complete license texts, visit the respective project repositories listed above.
+
+================================================================================

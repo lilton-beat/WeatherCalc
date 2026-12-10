@@ -27,40 +27,52 @@ public class DelayRecords
 {
     public List<TaskRecord> extendedTaskList { get; } = new List<TaskRecord>();
     public List<TaskRecord> delayedWindowTaskList { get; } = new List<TaskRecord>();
-    public void SetUpFullDelayLists(MSP.Project project)
+    public void SetUpFullDelayLists(MSP.Tasks tasks)
     {
-        if (project == null)
+        if (tasks == null)
             return;
 
-        foreach (MSP.Task task in project.Tasks)
+        foreach (MSP.Task task in tasks)
         {
             if (task == null) continue;
-            AddTask(project, task);
+
+            // Don't add tasks that have an associated gate task
+            if (!IsGateTask(task.Name))
+            {
+                MSP.Task gateTask = FindAssociatedGateTask(tasks, task);
+                if (gateTask != null)
+                    continue; // Skip this task; only add its gate task
+            }
+
+            AddTask(task);
         }
     }
 
-    public void SetUpRangeDelayLists(MSP.Project project, MSP.Task startTask, MSP.Task finishTask)
+    public void SetUpRangeDelayLists(MSP.Tasks tasks, MSP.Task startTask, MSP.Task finishTask)
     {
-        if (project == null || startTask == null || finishTask == null)
+        if (tasks == null || startTask == null || finishTask == null)
             return;
 
-        foreach (MSP.Task task in project.Tasks)
+        foreach (MSP.Task task in tasks)
         {
             if (task == null) continue;
-                     
-            if (task.ID >= startTask.ID && task.ID <= finishTask.ID) 
-            {               
-                AddTask(project, task);           
-                MSP.Task gateTask = FindAssociatedGateTask(project, task);
-                if (gateTask != null)
+
+            if (task.ID >= startTask.ID && task.ID <= finishTask.ID)
+            {
+                // Don't add tasks that have an associated gate task
+                if (!IsGateTask(task.Name))
                 {
-                    AddTask(project, gateTask);
+                    MSP.Task gateTask = FindAssociatedGateTask(tasks, task);
+                    if (gateTask != null)
+                        continue; // Skip this task; only add its gate task
                 }
+
+                AddTask(task);
             }
         }
     }
 
-    public void AddTask(MSP.Project project, MSP.Task task)
+    public void AddTask(MSP.Task task)
     {
         if (task == null || task.Calendar == "None")
             return;
@@ -148,23 +160,23 @@ public class DelayRecords
             UpdateExtendedTask(task);
     }
 
-    public void UpdateAllDelayRecords(MSP.Project project)
+    public void UpdateAllDelayRecords(IEnumerable<MSP.Task> tasks)
     {
-        if (project == null)
+        if (tasks == null)
             return;
 
-        foreach (MSP.Task task in project.Tasks)
+        foreach (MSP.Task task in tasks)
         {
             UpdateTask(task);
         }
     }
 
-    public void UpdateAllRangeDelayRecords(MSP.Project project, MSP.Task startTask, MSP.Task finishTask)
+    public void UpdateAllRangeDelayRecords(IEnumerable<MSP.Task> tasks, MSP.Task startTask, MSP.Task finishTask)
     {
-        if (project == null || startTask == null || finishTask == null)
+        if (tasks == null || startTask == null || finishTask == null)
             return;
 
-        foreach (MSP.Task task in project.Tasks)
+        foreach (MSP.Task task in tasks)
         {
             if (task == null)
                 continue;
@@ -199,14 +211,14 @@ public class DelayRecords
     private static bool IsGateTask(string name) =>
         name?.IndexOf("gate", StringComparison.OrdinalIgnoreCase) >= 0;
 
-    private static MSP.Task FindAssociatedGateTask(MSP.Project project, MSP.Task task)
+    private static MSP.Task FindAssociatedGateTask(MSP.Tasks tasks, MSP.Task task)
     {
-        if (project == null || task == null || IsGateTask(task.Name))
+        if (tasks == null || task == null || IsGateTask(task.Name))
             return null;
 
         string baseName = (task.Name ?? "").Trim();
 
-        foreach (MSP.Task found in project.Tasks)
+        foreach (MSP.Task found in tasks)
         {
             if (found == null || !IsGateTask(found.Name))
                 continue;
@@ -322,8 +334,7 @@ public class DelayRecords
         AddNote(section, "", 16);
         AddNote(section, "Durations and delays are measured in hours");
         AddNote(section, "Extended/delayed tasks are those delayed in starting and/or split as required to suit available working weather");
-        AddNote(section, "Delayed (windowed) tasks are those delayed until a suitable period of working weather is available for it to be completed without being split;");
-        AddNote(section, "if that period is long enough, further windowed tasks will be completed in continuity");
+        AddNote(section, "Delayed (windowed) tasks are those delayed until a suitable period of working weather is available for it to be completed without being split; if that period is long enough, further windowed tasks will be completed in continuity");
         AddNote(section, "Tasks are sorted by frequency x mean delay. Tasks with zero delay are excluded.");
 
         return document;

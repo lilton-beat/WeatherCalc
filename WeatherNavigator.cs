@@ -218,34 +218,5 @@ namespace WeatherCalc
             string guideFilePath = @"C:\WeatherFiles\WeatherNavigator\Docs\Weather Navigator User Guide r5.pdf";
             ImpactReportCompiler.ShowPdfFile(guideFilePath);
         }
-
-        private void CheckButton_Click(object sender, RibbonControlEventArgs e)
-        {
-            Debug.WriteLine("CheckButton_Click called.");
-            projectApp = (MSP.Application)System.Runtime.InteropServices.Marshal.GetActiveObject("MSProject.Application");
-            currentProject = projectApp.ActiveProject;
-            String calendarName = "WaveH LE 2.5";
-            // get the calendar by name
-            MSP.Calendar calendar = null;
-            foreach (MSP.Calendar cal in currentProject.BaseCalendars)
-            {
-                // print calendar name to console
-                Debug.WriteLine("Calendar " + cal.Name);
-                if (cal.Name == calendarName)
-                {
-                    calendar = cal;
-                    Debug.WriteLine("Found calendar: " + cal.Name);
-                    break;
-                }
-            }
-
-            var checker = new WorkingTimeChecker(
-                projectApp,
-                calendar,
-                @"C:\WeatherFiles\WeatherNavigator\TestLeapYears\CheckFile_0.txt");
-
-            //checker.ListCalendarExceptions();
-            checker.CheckAllHours();
-        }
     }
 }

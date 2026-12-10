@@ -47,7 +47,6 @@ namespace WeatherCalc
             this.LibraryButton = this.Factory.CreateRibbonButton();
             this.WeatherChartsButton = this.Factory.CreateRibbonButton();
             this.GuideButton = this.Factory.CreateRibbonButton();
-            this.CheckButton = this.Factory.CreateRibbonButton();
             this.WeatherN.SuspendLayout();
             this.ButtonGroup.SuspendLayout();
             this.SuspendLayout();
@@ -65,7 +64,6 @@ namespace WeatherCalc
             this.ButtonGroup.Items.Add(this.LibraryButton);
             this.ButtonGroup.Items.Add(this.WeatherChartsButton);
             this.ButtonGroup.Items.Add(this.GuideButton);
-            this.ButtonGroup.Items.Add(this.CheckButton);
             this.ButtonGroup.Label = "Actions";
             this.ButtonGroup.Name = "ButtonGroup";
             // 
@@ -114,12 +112,6 @@ namespace WeatherCalc
             this.GuideButton.ShowImage = true;
             this.GuideButton.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.GuideButton_Click);
             // 
-            // CheckButton
-            // 
-            this.CheckButton.Label = "Check Calendar";
-            this.CheckButton.Name = "CheckButton";
-            this.CheckButton.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.CheckButton_Click);
-            // 
             // WeatherNavigator
             // 
             this.Name = "WeatherNavigator";
@@ -143,7 +135,6 @@ namespace WeatherCalc
         internal Microsoft.Office.Tools.Ribbon.RibbonButton LibraryButton;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton WeatherChartsButton;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton GuideButton;
-        internal Microsoft.Office.Tools.Ribbon.RibbonButton CheckButton;
     }
 
     partial class ThisRibbonCollection
