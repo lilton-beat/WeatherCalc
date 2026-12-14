@@ -18,31 +18,80 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.Rendering;
 using PdfSharp.Fonts;
-using MSP = Microsoft.Office.Interop.MSProject; // adjust if your alias differs
+using MSP = Microsoft.Office.Interop.MSProject; 
 
 public class DelayRecords
 {
     public List<TaskRecord> extendedTaskList { get; } = new List<TaskRecord>();
     public List<TaskRecord> delayedWindowTaskList { get; } = new List<TaskRecord>();
+
+    // ------------------------------------------------------------------
+    // Gate task helpers
+    // ------------------------------------------------------------------
+
+    // Whole-word match, so names such as "Aggregate" or "Navigate" are not treated as gates
+    private static readonly Regex GateWord =
+        new Regex(@"\bgate\b", RegexOptions.IgnoreCase);
+
+    private static readonly Regex GateSuffix =
+        new Regex(@"\s*[-–—:]*\s*gate\s*$", RegexOptions.IgnoreCase);
+
+    private static bool IsGateTask(string name) =>
+        name != null && GateWord.IsMatch(name);
+
+    private static string StripGateSuffix(string name) =>
+        GateSuffix.Replace(name ?? "", "").Trim();
+
+    // Builds a lookup of base task name -> gate task, in a single pass over the tasks.
+    // The first gate found for a given name wins.
+    private static Dictionary<string, MSP.Task> BuildGateLookup(MSP.Tasks tasks)
+    {
+        var lookup = new Dictionary<string, MSP.Task>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (MSP.Task t in tasks)
+        {
+            if (t == null || !IsGateTask(t.Name))
+                continue;
+
+            string key = StripGateSuffix(t.Name);
+            if (!lookup.ContainsKey(key))
+                lookup[key] = t;
+        }
+
+        return lookup;
+    }
+
+    private static MSP.Task FindGate(Dictionary<string, MSP.Task> lookup, MSP.Task task)
+    {
+        if (task == null || IsGateTask(task.Name))
+            return null;
+
+        lookup.TryGetValue((task.Name ?? "").Trim(), out MSP.Task gate);
+        return gate;
+    }
+
+    // ------------------------------------------------------------------
+    // List set-up
+    // ------------------------------------------------------------------
+
     public void SetUpFullDelayLists(MSP.Tasks tasks)
     {
         if (tasks == null)
             return;
 
+        var gateLookup = BuildGateLookup(tasks);
+
         foreach (MSP.Task task in tasks)
         {
             if (task == null) continue;
 
-            // Don't add tasks that have an associated gate task
-            if (!IsGateTask(task.Name))
-            {
-                MSP.Task gateTask = FindAssociatedGateTask(tasks, task);
-                if (gateTask != null)
-                    continue; // Skip this task; only add its gate task
-            }
+            // Tasks with an associated gate are represented by the gate only
+            if (FindGate(gateLookup, task) != null)
+                continue;
 
             AddTask(task);
         }
@@ -53,22 +102,24 @@ public class DelayRecords
         if (tasks == null || startTask == null || finishTask == null)
             return;
 
+        // Built from all tasks: a gate may lie outside the range
+        var gateLookup = BuildGateLookup(tasks);
+
         foreach (MSP.Task task in tasks)
         {
             if (task == null) continue;
 
-            if (task.ID >= startTask.ID && task.ID <= finishTask.ID)
-            {
-                // Don't add tasks that have an associated gate task
-                if (!IsGateTask(task.Name))
-                {
-                    MSP.Task gateTask = FindAssociatedGateTask(tasks, task);
-                    if (gateTask != null)
-                        continue; // Skip this task; only add its gate task
-                }
+            if (task.ID < startTask.ID || task.ID > finishTask.ID)
+                continue;
 
-                AddTask(task);
+            MSP.Task gate = FindGate(gateLookup, task);
+            if (gate != null)
+            {
+                AddTask(gate);   // AddTask de-duplicates
+                continue;
             }
+
+            AddTask(task);
         }
     }
 
@@ -92,24 +143,26 @@ public class DelayRecords
         });
     }
 
+    // ------------------------------------------------------------------
+    // Updating delay statistics
+    // ------------------------------------------------------------------
+
     private void UpdateExtendedTask(MSP.Task task)
     {
         var record = extendedTaskList.FirstOrDefault(r => r.TaskUniqueId == task.UniqueID);
         if (record == null)
             return;
 
-        var taskStart = task.Start;
-        var taskFinish = task.Finish;
-
-        if (taskStart == null || taskFinish == null)
-            return;
+        DateTime taskStart = task.Start;
+        DateTime taskFinish = task.Finish;
 
         // get how long the task has been extended by
         double elapsedHours = (taskFinish - taskStart).TotalHours;
 
         // get how long the task has been delayed in starting after the predecessor tasks have finished
         DateTime? latestFinish = GetLatestPredecessorFinish(task);
-        elapsedHours += latestFinish.HasValue ? (taskStart - latestFinish).TotalHours : 0;
+        if (latestFinish.HasValue)
+            elapsedHours += (taskStart - latestFinish.Value).TotalHours;
 
         double delay = elapsedHours - record.TaskDuration;
 
@@ -127,9 +180,7 @@ public class DelayRecords
         if (record == null)
             return;
 
-        var gateStart = gate.Start;
-        if (gateStart == null)
-            return;
+        DateTime gateStart = gate.Start;
 
         // get how long the task has been delayed in starting after the predecessor tasks have finished
         // this is the delay until a suitable period of working weather is available
@@ -138,13 +189,13 @@ public class DelayRecords
         if (!latestFinish.HasValue)
             return;
 
-        double elapsedHours = (gateStart - latestFinish).TotalHours;
+        double elapsedHours = (gateStart - latestFinish.Value).TotalHours;
 
         if (elapsedHours > 0)
         {
             record.TaskDelayFrequency++;
             record.DelaySum += elapsedHours;
-            record.TaskMeanDelay = record.DelaySum / (double)record.TaskDelayFrequency;
+            record.TaskMeanDelay = record.DelaySum / record.TaskDelayFrequency;
         }
     }
 
@@ -152,15 +203,14 @@ public class DelayRecords
     {
         if (task == null)
             return;
+
         if (IsGateTask(task.Name))
-        { 
-        UpdateDelayedWindowTaskList(task);
-    }
+            UpdateDelayedWindowTaskList(task);
         else
             UpdateExtendedTask(task);
     }
 
-    public void UpdateAllDelayRecords(IEnumerable<MSP.Task> tasks)
+    public void UpdateAllDelayRecords(MSP.Tasks tasks)
     {
         if (tasks == null)
             return;
@@ -208,30 +258,48 @@ public class DelayRecords
         return latest;
     }
 
-    private static bool IsGateTask(string name) =>
-        name?.IndexOf("gate", StringComparison.OrdinalIgnoreCase) >= 0;
+    // ------------------------------------------------------------------
+    // Subsets
+    // ------------------------------------------------------------------
 
-    private static MSP.Task FindAssociatedGateTask(MSP.Tasks tasks, MSP.Task task)
+    public DelayRecords CreateDelayRecordsSubset(
+        DelayRecords dr, MSP.Tasks tasks, MSP.Task startTask, MSP.Task finishTask)
     {
-        if (tasks == null || task == null || IsGateTask(task.Name))
+        if (dr == null || tasks == null || startTask == null || finishTask == null)
             return null;
 
-        string baseName = (task.Name ?? "").Trim();
-
-        foreach (MSP.Task found in tasks)
+        // Names of all non-gate tasks inside the range (including those represented by a gate)
+        var namesInRange = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (MSP.Task t in tasks)
         {
-            if (found == null || !IsGateTask(found.Name))
-                continue;
-
-            string stripped = System.Text.RegularExpressions.Regex
-                .Replace(found.Name, @"\s*[-–—:]*\s*gate\s*$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-                .Trim();
-
-            if (string.Equals(stripped, baseName, StringComparison.OrdinalIgnoreCase))
-                return found;
+            if (t == null || IsGateTask(t.Name)) continue;
+            if (t.ID >= startTask.ID && t.ID <= finishTask.ID)
+                namesInRange.Add((t.Name ?? "").Trim());
         }
-        return null;
+
+        var subset = new DelayRecords();
+
+        foreach (var rec in dr.extendedTaskList)
+        {
+            if (rec.TaskId >= startTask.ID && rec.TaskId <= finishTask.ID)
+                subset.extendedTaskList.Add(rec);
+        }
+
+        foreach (var rec in dr.delayedWindowTaskList)
+        {
+            bool gateInRange = rec.TaskId >= startTask.ID && rec.TaskId <= finishTask.ID;
+            bool taskInRange = namesInRange.Contains(StripGateSuffix(rec.TaskName));
+
+            if (gateInRange || taskInRange)
+                subset.delayedWindowTaskList.Add(rec);
+        }
+
+        return subset;
     }
+
+    // ------------------------------------------------------------------
+    // Text output
+    // ------------------------------------------------------------------
 
     public void SaveToFile(string FP)
     {
@@ -242,9 +310,10 @@ public class DelayRecords
         {
             using (StreamWriter writer = new StreamWriter(FP, false, System.Text.Encoding.UTF8))
             {
-                WriteSection(writer, "EXTENDED TASKS", extendedTaskList);
+                WriteSection(writer, "EXTENDED TASKS", extendedTaskList, requireDuration: true);
                 writer.WriteLine();
-                WriteSection(writer, "DELAYED WINDOW TASKS (GATES)", delayedWindowTaskList);
+                // Gates may be zero-duration milestones, so duration is not required here
+                WriteSection(writer, "DELAYED WINDOW TASKS (GATES)", delayedWindowTaskList, requireDuration: false);
             }
         }
         catch (System.Exception ex)
@@ -253,7 +322,7 @@ public class DelayRecords
         }
     }
 
-    private void WriteSection(StreamWriter writer, string title, List<TaskRecord> tasks)
+    private void WriteSection(StreamWriter writer, string title, List<TaskRecord> tasks, bool requireDuration)
     {
         writer.WriteLine(title);
         writer.WriteLine(new string('-', 80));
@@ -265,7 +334,9 @@ public class DelayRecords
 
         foreach (var task in tasks.OrderByDescending(t => t.DelaySum))
         {
-            if (task.TaskDelayFrequency == 0 || task.TaskDuration == 0)
+            if (task.TaskDelayFrequency == 0)
+                continue;
+            if (requireDuration && task.TaskDuration == 0)
                 continue;
 
             writer.WriteLine("{0,-50} {1,-10:F2} {2,-10} {3,-10:F2}",
@@ -280,6 +351,10 @@ public class DelayRecords
     {
         return name?.Length > maxLength ? name.Substring(0, maxLength - 3) + "..." : name ?? "";
     }
+
+    // ------------------------------------------------------------------
+    // PDF output
+    // ------------------------------------------------------------------
 
     public void SaveToPDF(string filePath)
     {
@@ -297,6 +372,7 @@ public class DelayRecords
             Debug.WriteLine($"Error writing PDF: {ex.Message}");
         }
     }
+
     public byte[] ToPdfBytes()
     {
         var renderer = new PdfDocumentRenderer { Document = CreateDocument() };
@@ -327,8 +403,8 @@ public class DelayRecords
         section.PageSetup.TopMargin = Unit.FromCentimeter(1.5);
         section.PageSetup.BottomMargin = Unit.FromCentimeter(1.5);
 
-        AddTaskSection(section, "EXTENDED/DELAYED TASKS", extendedTaskList, 0);
-        AddTaskSection(section, "DELAYED (WINDOWED) TASKS", delayedWindowTaskList, 16);
+        AddTaskSection(section, "EXTENDED/DELAYED TASKS", extendedTaskList, 0, requireDuration: true);
+        AddTaskSection(section, "DELAYED (WINDOWED) TASKS", delayedWindowTaskList, 16, requireDuration: false);
 
         // Notes block
         AddNote(section, "", 16);
@@ -351,12 +427,13 @@ public class DelayRecords
         Section section,
         string title,
         IEnumerable<TaskRecord> tasks,
-        double spaceBefore)
+        double spaceBefore,
+        bool requireDuration)
     {
         const double contentWidthCm = 21.0 - 3.0;
 
         var rows = tasks
-            .Where(task => task.TaskDelayFrequency != 0 && task.TaskDuration != 0)
+            .Where(task => task.TaskDelayFrequency != 0 && (!requireDuration || task.TaskDuration != 0))
             .OrderByDescending(task => task.DelaySum)
             .ToList();
 

@@ -50,6 +50,7 @@ namespace WeatherCalc
                 DelayRecords fullDelayRecords = new DelayRecords();
                 fullDelayRecords.SetUpFullDelayLists(currentProject.Tasks);
 
+                /*
                 DelayRecords rangeDelayRecords = new DelayRecords();
                 if (generateRangeReport)
                 {
@@ -59,6 +60,7 @@ namespace WeatherCalc
                     startRangeTaskStart = startTask.EarlyStart;
                     endRangeTaskEnd = finishTask.EarlyFinish;
                 }
+                */
 
                 DateTime originalStart = currentProject.ProjectStart;
                 // check that the original start date is withn the range of 2003 to 2073
@@ -80,6 +82,9 @@ namespace WeatherCalc
                 // the base duration with the project moved to 2080, outside the custom calendars' range...
 
                 WorkingForm working = new WorkingForm();
+
+                // Cache tasks before the loops to avoid COM calls
+                MSP.Tasks cachedTasks = currentProject.Tasks;
 
                 try
                 {
@@ -128,7 +133,7 @@ namespace WeatherCalc
                     long lastUiUpdate = 0;
 
                     // Cache tasks before the loops to avoid COM calls
-                    var cachedTasks = currentProject.Tasks.Cast<MSP.Task>().ToList();
+                    //var cachedTasks = currentProject.Tasks.Cast<MSP.Task>().ToList();
 
                     for (int year = 2003; year <= 2073; year++)
                     {
@@ -185,7 +190,7 @@ namespace WeatherCalc
                                 double newRangeDelayInHours = newRangeDurationInHours - newCleanRangeDuration;
                                 rangeRecordedData.Add((year, newRangeStart, newRangeFinish, newRangeDelayInHours));
 
-                                rangeDelayRecords.UpdateAllDelayRecords(cachedTasks);
+                                //rangeDelayRecords.UpdateAllDelayRecords(cachedTasks);
                             }
                         }
                     }
@@ -282,9 +287,15 @@ namespace WeatherCalc
                 // Prepare Task Range  Report
                 //**********************************************************************************************************//
                 if (!generateRangeReport)
-                {
                     return;
-                }
+
+                startRangeTaskName = startTask.Name;
+                endRangeTaskName = finishTask.Name;
+                startRangeTaskStart = startTask.EarlyStart;
+                endRangeTaskEnd = finishTask.EarlyFinish;
+
+                DelayRecords rangeDelayRecords =
+                    fullDelayRecords.CreateDelayRecordsSubset(fullDelayRecords, cachedTasks, startTask, finishTask);
 
                 List<double> taskRangeDelays = rangeRecordedData.Select(r => r.Delay).ToList();
 
