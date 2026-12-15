@@ -15,6 +15,7 @@
 using PdfSharp.Fonts;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using MSP = Microsoft.Office.Interop.MSProject;
 using WinForms = System.Windows.Forms;
@@ -35,17 +36,6 @@ namespace WeatherCalc
         private readonly Dictionary<int, string> _pendingGateChanges =
     new Dictionary<int, string>();
 
-        private static void Log(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    @"C:\VSLogs\weathercalc_addin.log",
-                    $"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}");
-            }
-            catch {  }
-        }
-
         private void Application_ProjectBeforeTaskChange(
             MSP.Task tsk,
             MSP.PjField Field,
@@ -61,7 +51,7 @@ namespace WeatherCalc
             string previousCalendar = tsk.Calendar ?? "";
             string newCalendar = NewVal?.ToString() ?? "";
 
-            Log($"Calendar changing on task UID={tsk.UniqueID}: '{previousCalendar}' -> '{newCalendar}'");
+            Debug.WriteLine($"Calendar changing on task UID={tsk.UniqueID}: '{previousCalendar}' -> '{newCalendar}'");
 
             RecordGateChange(tsk.UniqueID, previousCalendar, newCalendar);
         }
@@ -106,7 +96,7 @@ namespace WeatherCalc
                     string previousCalendar;
                     _pendingPreviousCalendars.TryGetValue(change.Key, out previousCalendar);
 
-                    Log($"Reconciling gate for task UID={change.Key}, previous='{previousCalendar}', new='{change.Value}'");
+                    Debug.WriteLine($"Reconciling gate for task UID={change.Key}, previous='{previousCalendar}', new='{change.Value}'");
 
                     try
                     {
@@ -119,15 +109,15 @@ namespace WeatherCalc
                     }
                     catch (System.Exception ex)
                     {
-                        Log($"Gate reconciliation failed for UID={change.Key}: {ex}");
+                        Debug.WriteLine($"Gate reconciliation failed for UID={change.Key}: {ex}");
                     }
                 }
 
-                Log($"Gate reconciliation complete. Processed {_pendingGateChanges.Count} task(s).");
+                Debug.WriteLine($"Gate reconciliation complete. Processed {_pendingGateChanges.Count} task(s).");
             }
             catch (System.Exception ex)
             {
-                Log("Gate reconciliation THREW: " + ex);
+                Debug.WriteLine("Gate reconciliation THREW: " + ex);
             }
             finally
             {

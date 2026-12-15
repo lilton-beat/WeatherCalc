@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-using DocumentFormat.OpenXml.Office2021.DocumentTasks;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -50,20 +49,8 @@ namespace WeatherCalc
                 DelayRecords fullDelayRecords = new DelayRecords();
                 fullDelayRecords.SetUpFullDelayLists(currentProject.Tasks);
 
-                /*
-                DelayRecords rangeDelayRecords = new DelayRecords();
-                if (generateRangeReport)
-                {
-                    rangeDelayRecords.SetUpRangeDelayLists(currentProject.Tasks, startTask, finishTask);
-                    startRangeTaskName = startTask.Name;
-                    endRangeTaskName = finishTask.Name;
-                    startRangeTaskStart = startTask.EarlyStart;
-                    endRangeTaskEnd = finishTask.EarlyFinish;
-                }
-                */
-
                 DateTime originalStart = currentProject.ProjectStart;
-                // check that the original start date is withn the range of 2003 to 2073
+
                 if (originalStart.Year < 2003 || originalStart.Year > 2073)
                 {
                     System.Windows.Forms.MessageBox.Show("The project start date is outside the range of 2003 to 2073. Please adjust the project start date and try again.", "Invalid Project Start Date", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
@@ -76,14 +63,11 @@ namespace WeatherCalc
 
                 List<(int Year, DateTime Start, DateTime Finish, double Delay)> rangeRecordedData = new List<(int, DateTime, DateTime, double)>();
 
-                // Custom calendar date ranges have been set at 01-01-2002 to 31-12-2074 to suit MSP date limits
-                // so we iterate over 2003 to 2073 to keep away from edge cases.
-                // The project will likely lie in the 2003 to 2073 range so record
-                // the base duration with the project moved to 2080, outside the custom calendars' range...
+                // Custom calendar date ranges have been set to suit MSP date limits so we iterate over 2003 to 2073
+                // The project will likely lie in that range so record the base duration with the project moved to 2080
 
                 WorkingForm working = new WorkingForm();
 
-                // Cache tasks before the loops to avoid COM calls
                 MSP.Tasks cachedTasks = currentProject.Tasks;
 
                 try
@@ -95,7 +79,7 @@ namespace WeatherCalc
 
                     int month = originalStart.Month;
 
-                    // Clean (unaffected) full project baseline
+                    // Clean project baseline
                     int cleanDay = Math.Min(originalStart.Day, DateTime.DaysInMonth(2080, month));
                     newCleanStart = new DateTime(2080, month, cleanDay,
                                                  originalStart.Hour, originalStart.Minute, originalStart.Second,
@@ -125,15 +109,12 @@ namespace WeatherCalc
                     sampleSize = totalSteps;
 
                     working.SetProgressMaximum(totalSteps);
-                    fullRecordedData.Capacity = totalSteps;  // Start fresh, no existing items
-                    rangeRecordedData.Capacity = totalSteps;  // Add this too
+                    fullRecordedData.Capacity = totalSteps;  // Start fresh
+                    rangeRecordedData.Capacity = totalSteps;
 
                     int progressCounter = 0;
-                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    var sw = Stopwatch.StartNew();
                     long lastUiUpdate = 0;
-
-                    // Cache tasks before the loops to avoid COM calls
-                    //var cachedTasks = currentProject.Tasks.Cast<MSP.Task>().ToList();
 
                     for (int year = 2003; year <= 2073; year++)
                     {
@@ -189,8 +170,6 @@ namespace WeatherCalc
                                 double newRangeDurationInHours = (newRangeFinish - newRangeStart).TotalHours;
                                 double newRangeDelayInHours = newRangeDurationInHours - newCleanRangeDuration;
                                 rangeRecordedData.Add((year, newRangeStart, newRangeFinish, newRangeDelayInHours));
-
-                                //rangeDelayRecords.UpdateAllDelayRecords(cachedTasks);
                             }
                         }
                     }
@@ -358,10 +337,6 @@ namespace WeatherCalc
                 PdfMerger.Merge(new[] { firstRangePdf, secondRangePdf }, MRangeCombinedPdfFilePath);
 
                 ShowPdfFile(MRangeCombinedPdfFilePath);
-                //**********************************************************************************************************//
-                // Finished Preparing Task Range  Report
-                //**********************************************************************************************************//
-
             }
             catch (Exception ex)
             {
@@ -384,105 +359,14 @@ namespace WeatherCalc
             Process.Start(startInfo);
         }
 
-public void AddSingleGateTask(
-    MSP.Application projectApp,
-    MSP.Project currentProject,
-    int taskUniqueID,
-    string windowCalendar,
-    string previousCalendar = null)
-{
-    Log($"Started AddSingleGateTask for task UID: {taskUniqueID}");
-    try
-    {
-        if (currentProject == null || currentProject.Tasks == null)
-            return;
-
-        MSP.Task original = null;
-        try
+        public void AddSingleGateTask(
+            MSP.Application projectApp,
+            MSP.Project currentProject,
+            int taskUniqueID,
+            string windowCalendar,
+            string previousCalendar = null)
         {
-            original = currentProject.Tasks.UniqueID[taskUniqueID];
-        }
-        catch
-        {
-            original = null;
-        }
-
-        if (original == null)
-        {
-            Log($"Task with UID {taskUniqueID} not found.");
-            return;
-        }
-
-        if (original.Text6 == "WindowGate")
-        {
-            Log($"Task UID={taskUniqueID} is a gate. Skipping.");
-            return;
-        }
-
-        if (int.TryParse(original.Text2, out int existingUid) && existingUid > 0)
-        {
-            MSP.Task existing = null;
-            try
-            {
-                existing = currentProject.Tasks.UniqueID[existingUid];
-            }
-            catch
-            {
-                existing = null;
-            }
-
-            if (existing != null && existing.Text6 == "WindowGate")
-            {
-                Log($"Gate for task UID={taskUniqueID} already exists. Skipping.");
-                return;
-            }
-        }
-
-        string trueOriginalCalendar = string.IsNullOrEmpty(previousCalendar)
-            ? original.Calendar
-            : previousCalendar;
-        string originalPredecessors = original.Predecessors;
-        string originalSuccessors = original.Successors;
-        string originalName = original.Name;
-        int originalUid = original.UniqueID;
-
-        MSP.Task gate;
-        try
-        {
-            gate = currentProject.Tasks.Add(originalName + " - Gate", currentProject.Tasks.Count + 1);
-        }
-        catch (Exception ex)
-        {
-            Log($"Could not create gate for UID={originalUid}: {ex.Message}");
-            return;
-        }
-
-        gate.Duration = projectApp.DurationValue("1 hrs");
-        gate.Calendar = windowCalendar;
-        gate.Predecessors = originalPredecessors;
-        gate.Text2 = originalUid.ToString();
-        gate.Text3 = trueOriginalCalendar;
-        gate.Text4 = originalPredecessors;
-        gate.Text5 = originalSuccessors;
-        gate.Text6 = "WindowGate";
-
-        original.Text2 = gate.UniqueID.ToString();
-        original.Text4 = originalPredecessors;
-        original.Text5 = originalSuccessors;
-        original.Calendar = "24 Hours";
-        original.Predecessors = gate.ID + "SS";
-
-        Log($"Added gate '{gate.Name}' for original '{originalName}' (original calendar '{trueOriginalCalendar}', window calendar '{windowCalendar}').");
-    }
-    catch (Exception ex)
-    {
-        Log($"Exception in AddSingleGateTask: {ex.Message}");
-    }
-}
-
-        public void RemoveSingleGateTask(MSP.Application projectApp, MSP.Project currentProject, int taskUniqueID)
-        {
-            Log($"Started RemoveSingleGateTask for task UID: {taskUniqueID}");
+            Debug.WriteLine($"Started AddSingleGateTask for task UID: {taskUniqueID}");
             try
             {
                 if (currentProject == null || currentProject.Tasks == null)
@@ -500,14 +384,105 @@ public void AddSingleGateTask(
 
                 if (original == null)
                 {
-                    Log($"Task with UID {taskUniqueID} not found.");
+                    Debug.WriteLine($"Task with UID {taskUniqueID} not found.");
+                    return;
+                }
+
+                if (original.Text6 == "WindowGate")
+                {
+                    Debug.WriteLine($"Task UID={taskUniqueID} is a gate. Skipping.");
+                    return;
+                }
+
+                if (int.TryParse(original.Text2, out int existingUid) && existingUid > 0)
+                {
+                    MSP.Task existing = null;
+                    try
+                    {
+                        existing = currentProject.Tasks.UniqueID[existingUid];
+                    }
+                    catch
+                    {
+                        existing = null;
+                    }
+
+                    if (existing != null && existing.Text6 == "WindowGate")
+                    {
+                        Debug.WriteLine($"Gate for task UID={taskUniqueID} already exists. Skipping.");
+                        return;
+                    }
+                }
+
+                string trueOriginalCalendar = string.IsNullOrEmpty(previousCalendar)
+                    ? original.Calendar
+                    : previousCalendar;
+                string originalPredecessors = original.Predecessors;
+                string originalSuccessors = original.Successors;
+                string originalName = original.Name;
+                int originalUid = original.UniqueID;
+
+                MSP.Task gate;
+                try
+                {
+                    gate = currentProject.Tasks.Add(originalName + " - Gate", currentProject.Tasks.Count + 1);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"Could not create gate for UID={originalUid}: {ex.Message}");
+                    return;
+                }
+
+                gate.Duration = projectApp.DurationValue("1 hrs");
+                gate.Calendar = windowCalendar;
+                gate.Predecessors = originalPredecessors;
+                gate.Text2 = originalUid.ToString();
+                gate.Text3 = trueOriginalCalendar;
+                gate.Text4 = originalPredecessors;
+                gate.Text5 = originalSuccessors;
+                gate.Text6 = "WindowGate";
+
+                original.Text2 = gate.UniqueID.ToString();
+                original.Text4 = originalPredecessors;
+                original.Text5 = originalSuccessors;
+                original.Calendar = "24 Hours";
+                original.Predecessors = gate.ID + "SS";
+
+                Debug.WriteLine($"Added gate '{gate.Name}' for original '{originalName}' (original calendar '{trueOriginalCalendar}', window calendar '{windowCalendar}').");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Exception in AddSingleGateTask: {ex.Message}");
+            }
+        }
+
+        public void RemoveSingleGateTask(MSP.Application projectApp, MSP.Project currentProject, int taskUniqueID)
+        {
+            Debug.WriteLine($"Started RemoveSingleGateTask for task UID: {taskUniqueID}");
+            try
+            {
+                if (currentProject == null || currentProject.Tasks == null)
+                    return;
+
+                MSP.Task original = null;
+                try
+                {
+                    original = currentProject.Tasks.UniqueID[taskUniqueID];
+                }
+                catch
+                {
+                    original = null;
+                }
+
+                if (original == null)
+                {
+                    Debug.WriteLine($"Task with UID {taskUniqueID} not found.");
                     return;
                 }
 
                 string linkText = original.Text2;
                 if (string.IsNullOrEmpty(linkText) || !int.TryParse(linkText, out int gateUid) || gateUid <= 0)
                 {
-                    Log($"No gate link on task UID={taskUniqueID}.");
+                    Debug.WriteLine($"No gate link on task UID={taskUniqueID}.");
                     return;
                 }
 
@@ -523,7 +498,7 @@ public void AddSingleGateTask(
 
                 if (gate == null || gate.Text6 != "WindowGate")
                 {
-                    Log($"Linked gate UID={gateUid} not found or is not a gate. Clearing stale link.");
+                    Debug.WriteLine($"Linked gate UID={gateUid} not found or is not a gate. Clearing stale link.");
                     original.Text2 = "";
                     return;
                 }
@@ -543,11 +518,11 @@ public void AddSingleGateTask(
 
                 gate.Delete();
 
-                Log($"Removed gate task '{gateName}' and restored original task '{original.Name}'.");
+                Debug.WriteLine($"Removed gate task '{gateName}' and restored original task '{original.Name}'.");
             }
             catch (Exception ex)
             {
-                Log($"Exception in RemoveSingleGateTask: {ex.Message}");
+                Debug.WriteLine($"Exception in RemoveSingleGateTask: {ex.Message}");
             }
         }
 
@@ -571,13 +546,13 @@ public void AddSingleGateTask(
 
                 if (task == null)
                 {
-                    Log($"Task UID={taskUniqueID} not found.");
+                    Debug.WriteLine($"Task UID={taskUniqueID} not found.");
                     return;
                 }
 
                 if (task.Text6 == "WindowGate")
                 {
-                    Log($"Task UID={taskUniqueID} is a gate. Ignoring calendar change.");
+                    Debug.WriteLine($"Task UID={taskUniqueID} is a gate. Ignoring calendar change.");
                     return;
                 }
 
@@ -606,19 +581,19 @@ public void AddSingleGateTask(
                 bool gateExists = gate != null;
 
 
-                Log($"ProcessGates UID={taskUniqueID}, NewCalendar='{newCalendar}', GateExists={gateExists}");
+                Debug.WriteLine($"ProcessGates UID={taskUniqueID}, NewCalendar='{newCalendar}', GateExists={gateExists}");
 
                 if (!gateExists && !isWindowCalendar)
                 {
                     if (!string.IsNullOrEmpty(task.Text2))
                         task.Text2 = "";
-                    Log("No gate and no Window calendar. Nothing to do.");
+                    Debug.WriteLine("No gate and no Window calendar. Nothing to do.");
                     return;
                 }
 
                 if (!gateExists && isWindowCalendar)
                 {
-                    Log("Window calendar selected and no gate exists. Adding gate.");
+                    Debug.WriteLine("Window calendar selected and no gate exists. Adding gate.");
 
                     AddSingleGateTask(
                         projectApp,
@@ -632,7 +607,7 @@ public void AddSingleGateTask(
 
                 if (gateExists && !isWindowCalendar)
                 {
-                    Log("Non-Window calendar selected and gate exists. Removing gate.");
+                    Debug.WriteLine("Non-Window calendar selected and gate exists. Removing gate.");
 
                     RemoveSingleGateTask(projectApp, currentProject, taskUniqueID);
 
@@ -642,7 +617,7 @@ public void AddSingleGateTask(
 
                 if (gateExists && isWindowCalendar)
                 {
-                    Log("Window calendar changed while gate exists. Updating gate calendar.");
+                    Debug.WriteLine("Window calendar changed while gate exists. Updating gate calendar.");
 
                     gate.Calendar = newCalendar;
 
@@ -654,25 +629,12 @@ public void AddSingleGateTask(
             }
             catch (Exception ex)
             {
-                Log($"Exception in ProcessGates: {ex}");
+                Debug.WriteLine($"Exception in ProcessGates: {ex}");
             }
             finally
             {
                 _processingGates = false;
             }
-        }
-
-
-
-        private static void Log(string message)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(
-                    @"C:\VSLogs\weathercalc_addin.log",
-                    $"{DateTime.Now:HH:mm:ss.fff}  {message}{Environment.NewLine}");
-            }
-            catch { }
         }
 
         public SortedSet<string> GetCalendars(MSP.Project currentProject)
