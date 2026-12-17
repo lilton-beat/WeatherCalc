@@ -42,7 +42,6 @@ namespace WeatherCalc
 
         }
 
-        // async removed from the call below...
         private void Generate_Click(object sender, RibbonControlEventArgs e)
         {
             int rangeSelector;
@@ -104,7 +103,6 @@ namespace WeatherCalc
 
         private async void ExpressionButton_Click(object sender, RibbonControlEventArgs e)
         {
-            // this opens the C++ Builder Function Library app
             var errorBuilder = new StringBuilder();
 
             using (var process = new Process())
@@ -145,8 +143,6 @@ namespace WeatherCalc
             }
         }
 
-        // A modified DetailButton_Click signature to receive
-        // the correct path and date range for my data
         private void DetailButton_Click(object sender, RibbonControlEventArgs e)
         {                                  
             DateTime start = Globals.ThisAddIn.Application.ActiveProject.Start;
@@ -167,7 +163,6 @@ namespace WeatherCalc
                         return;
                     }
 
-                    // Chart drawing code MOVE HERE
                     List<string> projectData = new List<string>(File.ReadAllLines(@"C:\WeatherFiles\WeatherNavigator\ProjectData.txt", System.Text.Encoding.UTF8));
                     string dir = projectData[0];
                     string path = $@"C:\WeatherFiles\WeatherNavigator\{dir}\CheckFile_0.txt";
@@ -213,8 +208,6 @@ namespace WeatherCalc
         private void GuideButton_Click(object sender, RibbonControlEventArgs e)
         {
             // open the UserGuideForm
-            //UserGuideForm guideForm = new UserGuideForm();
-            //guideForm.Show();
             string guideFilePath = @"C:\WeatherFiles\WeatherNavigator\Docs\Weather Navigator User Guide r5.pdf";
             ImpactReportCompiler.ShowPdfFile(guideFilePath);
         }

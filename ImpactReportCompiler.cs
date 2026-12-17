@@ -64,7 +64,8 @@ namespace WeatherCalc
                 List<(int Year, DateTime Start, DateTime Finish, double Delay)> rangeRecordedData = new List<(int, DateTime, DateTime, double)>();
 
                 // Custom calendar date ranges have been set to suit MSP date limits so we iterate over 2003 to 2073
-                // The project will likely lie in that range so record the base duration with the project moved to 2080
+                // rather than the actual data range starting in 1950.
+                // The project will likely lie in the shifted range so record the base duration with the project moved to 2080
 
                 WorkingForm working = new WorkingForm();
 

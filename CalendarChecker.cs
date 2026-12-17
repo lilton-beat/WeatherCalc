@@ -1,13 +1,14 @@
 ﻿using System;
 using System.Globalization;
 using System.IO;
-using System.Diagnostics;
 using MSP = Microsoft.Office.Interop.MSProject;
 using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace WeatherCalc
 {
+    // CalendaCheceker is a utility class that checks whether the working time
+    // in a Project calendar matches the working time indicated in a weather file.  
     internal sealed class CalendarChecker
     {
         private readonly MSP.Application _projectApplication;
@@ -48,18 +49,14 @@ namespace WeatherCalc
             _checkFile = checkFile;
         }
 
-        /// <summary>
-        /// Checks every hourly row in the weather file against the Project calendar.
-        /// </summary>
+        // Checks every hourly row in the weather file against the Project calendar.
         public void CheckAllHours()
         {
             CheckWeatherFile(1);
         }
 
-        /// <summary>
-        /// Checks a sample of hourly rows in the weather file.
-        /// For example, sampleEvery = 10 checks every tenth weather-data row.
-        /// </summary>
+        // Checks a sample of hourly rows in the weather file.
+        // For example, sampleEvery = 10 checks every tenth weather-data row.
         public void CheckSampledHours(int sampleEvery)
         {
             if (sampleEvery < 1)
@@ -151,14 +148,12 @@ namespace WeatherCalc
                     "WARNING: no weather rows were recognised. " +
                     "Check the file path, encoding, date format, and t/f column.");
             }
-            // Output the debug informatoin to a message box
+            // Output the debug information to a message box
             MessageBox.Show(string.Join(Environment.NewLine, debugOutput), "Working Time Checker Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        /// <summary>
-        /// Returns the number of working minutes Project reports for the
-        /// full one-hour period beginning at the supplied hour.
-        /// </summary>
+        // Returns the number of working minutes Project reports for the
+        // full one-hour period beginning at the supplied hour.
         public double GetWorkingMinutesForHour(DateTime hour)
         {
             DateTime start = TruncateToHour(hour);
@@ -177,20 +172,16 @@ namespace WeatherCalc
             return Convert.ToDouble(result, CultureInfo.InvariantCulture);
         }
 
-        /// <summary>
-        /// Determines whether Project regards the whole hour as working time.
-        /// Your calendar generator uses whole-hour transitions, so a working
-        /// hour must contain exactly 60 working minutes.
-        /// </summary>
+        // Determines whether Project regards the whole hour as working time.
+        // Your calendar generator uses whole-hour transitions, so a working
+        // hour must contain exactly 60 working minutes.
         public bool IsWholeWorkingHour(double workingMinutes)
         {
             return workingMinutes == 60;
         }
 
-        /// <summary>
-        /// Determines whether Project regards any part of the hour as working time.
-        /// This is useful if you later allow partial-hour calendar shifts.
-        /// </summary>
+        // Determines whether Project regards any part of the hour as working time.
+        // Useful if I later allow partial-hour calendar shifts (unlikely)
         public bool IsPartlyWorkingHour(double workingMinutes)
         {
             return workingMinutes > 0;
