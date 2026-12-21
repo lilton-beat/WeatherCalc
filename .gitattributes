@@ -61,3 +61,7 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+# Documentation assets should not be counted as repository source code.
+*.rtf linguist-documentation
+*.pdf linguist-documentation
