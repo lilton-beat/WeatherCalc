@@ -1,6 +1,6 @@
 # WeatherCalc
 
-A Microsoft Project add-in that quantifies weather-related delays across a project schedule and generates detailed statistical impact reports.
+A Microsoft Project add-in that quantifies weather-related delays across a marine construction schedule and generates detailed statistical impact reports.
 
 ## 📋 Overview
 
