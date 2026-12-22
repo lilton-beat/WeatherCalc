@@ -207,9 +207,9 @@ namespace WeatherCalc
 
         private void GuideButton_Click(object sender, RibbonControlEventArgs e)
         {
-            // open the UserGuideForm
-            string guideFilePath = @"C:\WeatherFiles\WeatherNavigator\Docs\Weather Navigator User Guide r5.pdf";
-            ImpactReportCompiler.ShowPdfFile(guideFilePath);
+            string tempPath = Path.Combine(Path.GetTempPath(), "Weather Navigator User Guide r5.pdf");
+            File.WriteAllBytes(tempPath, Properties.Resources.Weather_Navigator_User_Guide_r5);
+            ImpactReportCompiler.ShowPdfFile(tempPath);
         }
     }
 }

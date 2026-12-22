@@ -63,56 +63,6 @@ namespace WeatherCalc.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap bjbmmjetznrmy0czdfsayfq3tw_result_0 {
-            get {
-                object obj = ResourceManager.GetObject("bjbmmjetznrmy0czdfsayfq3tw_result_0", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap gd86cr89z9rmt0czdfva10m5qw_result_0 {
-            get {
-                object obj = ResourceManager.GetObject("gd86cr89z9rmt0czdfva10m5qw_result_0", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap gd86cr89z9rmt0czdfva10m5qw_result_01 {
-            get {
-                object obj = ResourceManager.GetObject("gd86cr89z9rmt0czdfva10m5qw_result_01", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap HistogramImage {
-            get {
-                object obj = ResourceManager.GetObject("HistogramImage", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap ReportIcon {
-            get {
-                object obj = ResourceManager.GetObject("ReportIcon", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
         internal static System.Drawing.Bitmap ScheduleGIFVersion1 {
             get {
                 object obj = ResourceManager.GetObject("ScheduleGIFVersion1", resourceCulture);
@@ -121,52 +71,12 @@ namespace WeatherCalc.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        ///   Looks up a localized resource of type System.Byte[].
         /// </summary>
-        internal static System.Drawing.Bitmap ScheduleIcon {
+        internal static byte[] Weather_Navigator_User_Guide_r5 {
             get {
-                object obj = ResourceManager.GetObject("ScheduleIcon", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap ScheduleIcon1 {
-            get {
-                object obj = ResourceManager.GetObject("ScheduleIcon1", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap WeatherCalendar {
-            get {
-                object obj = ResourceManager.GetObject("WeatherCalendar", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap WeatherCalendar2 {
-            get {
-                object obj = ResourceManager.GetObject("WeatherCalendar2", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap WeatherCalendar3 {
-            get {
-                object obj = ResourceManager.GetObject("WeatherCalendar3", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
+                object obj = ResourceManager.GetObject("Weather_Navigator_User_Guide_r5", resourceCulture);
+                return ((byte[])(obj));
             }
         }
         

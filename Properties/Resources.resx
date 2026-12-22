@@ -121,37 +121,10 @@
   <data name="ScheduleGIFVersion1" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\ScheduleGIFVersion1.gif;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="HistogramImage" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\HistogramImage.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="WeatherCalendar" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\WeatherCalendar.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="ScheduleIcon1" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\ScheduleIcon1.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="gd86cr89z9rmt0czdfva10m5qw_result_0" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\gd86cr89z9rmt0czdfva10m5qw_result_0.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="bjbmmjetznrmy0czdfsayfq3tw_result_0" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\bjbmmjetznrmy0czdfsayfq3tw_result_0.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="WeatherCalendar3" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\WeatherCalendar3.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="WeatherCalendar2" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\WeatherCalendar2.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="ScheduleIcon" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\ScheduleIcon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="WW" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\WW.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="ReportIcon" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\ReportIcon.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
-  <data name="gd86cr89z9rmt0czdfva10m5qw_result_01" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\gd86cr89z9rmt0czdfva10m5qw_result_01.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  <data name="Weather_Navigator_User_Guide_r5" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Weather Navigator User Guide r5.pdf;System.Byte[], mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </data>
 </root>

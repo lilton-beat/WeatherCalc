@@ -519,6 +519,7 @@
     <Compile Include="ThisAddIn.cs">
       <SubType>Code</SubType>
     </Compile>
+    <None Include="Resources\Weather Navigator User Guide r5.pdf" />
     <None Include="ThisAddIn.Designer.xml">
       <DependentUpon>ThisAddIn.cs</DependentUpon>
     </None>
@@ -544,6 +545,7 @@
     <Content Include="Resources\CodeIconSmall.png" />
     <Content Include="Resources\ImpactIconSmall.png" />
     <Content Include="Resources\ScheduleIconSmall.png" />
+    <None Include="Resources\UserGuideR5.bmp" />
   </ItemGroup>
   <ItemGroup />
   <PropertyGroup>
